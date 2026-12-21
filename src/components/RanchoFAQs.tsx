@@ -37,7 +37,23 @@ export const RanchoFAQs = ({ ranchoId }: RanchoFAQsProps) => {
         .order("ordem", { ascending: true });
 
       if (error) throw error;
-      setFaqs(data || []);
+
+      if (data && data.length > 0) {
+        setFaqs(data);
+        return;
+      }
+
+      // Fallback para FAQs gerais dos ranchos quando este rancho não possui FAQs específicas
+      const { data: generalFaqs, error: generalError } = await supabase
+        .from("faqs")
+        .select("*")
+        .eq("ativo", true)
+        .is("rancho_id", null)
+        .is("pacote_id", null)
+        .order("ordem", { ascending: true });
+
+      if (generalError) throw generalError;
+      setFaqs(generalFaqs || []);
     } catch (error) {
       console.error("Erro ao buscar FAQs:", error);
     } finally {
