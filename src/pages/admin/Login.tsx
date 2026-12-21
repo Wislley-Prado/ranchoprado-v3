@@ -102,10 +102,14 @@ const AdminLogin = () => {
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
             <img
+              key={logoSrc}
               src={logoSrc}
               alt="Rancho Prado"
               onError={(e) => {
-                e.currentTarget.src = '/logo-rancho-prado.png';
+                if (!e.currentTarget.dataset.fallbackApplied) {
+                  e.currentTarget.dataset.fallbackApplied = '1';
+                  e.currentTarget.src = '/logo-rancho-prado.png';
+                }
               }}
               className="w-20 h-20 object-contain drop-shadow-md hover:scale-105 transition-transform"
             />

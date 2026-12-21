@@ -117,6 +117,10 @@ export interface BlogPost {
 
 export interface SiteSettings {
   id: string;
+  logo_url?: string;
+  favicon_url?: string;
+  og_image_url?: string;
+  pwa_icon_url?: string;
   youtube_live_url?: string;
   youtube_video_url?: string;
   youtube_institucional_url?: string;
@@ -700,7 +704,7 @@ export const useSiteSettings = () => {
   return useQuery(
     ['site-settings'],
     () => cachedQuery<SiteSettings | null>(
-      'site_settings',
+      'site_settings_v2',
       TTL.SETTINGS,
       async () => {
         // Usar view pública que não expõe tracking codes sensíveis
@@ -731,9 +735,9 @@ export const useSiteSettings = () => {
     ),
     {
       staleTime: TTL.SETTINGS,
-      cacheTime: TTL.STATIC,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
+      cacheTime: 10 * 60 * 1000,
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
       refetchOnMount: true,
       retry: 1,
     }

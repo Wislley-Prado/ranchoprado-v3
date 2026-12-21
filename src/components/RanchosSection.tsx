@@ -43,7 +43,7 @@ const RanchosSection = () => {
         {settings?.banner_ranchos_url ? (
           <div 
             className="relative rounded-2xl overflow-hidden py-16 px-4 text-center text-white mb-16 bg-rio-blue bg-cover bg-center shadow-lg"
-            style={{ backgroundImage: `url(${settings.banner_ranchos_url})` }}
+            style={{ backgroundImage: `url("${settings.banner_ranchos_url}")` }}
           >
             <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
             <div className="relative z-10">

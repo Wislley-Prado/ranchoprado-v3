@@ -1,13 +1,12 @@
 import React, { Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import Footer from '@/components/Footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import LazySection from '@/components/LazySection';
+import { useSiteSettings } from '@/hooks/useOptimizedData';
 
 // Lazy load all below-the-fold sections
 const AnunciosSection = React.lazy(() => import('@/components/AnunciosSection').then(m => ({ default: m.AnunciosSection })));
@@ -27,20 +26,8 @@ const SectionSkeleton = () => (
 );
 
 const Index = () => {
-  const { data: settings } = useQuery({
-    queryKey: ['site-settings-og'],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('site_settings_public')
-        .select('og_image_url')
-        .limit(1)
-        .single();
-      return data;
-    },
-    staleTime: 30 * 60 * 1000,
-  });
-
-  const ogImage = (settings as any)?.og_image_url || '/og-image.png';
+  const { data: settings } = useSiteSettings();
+  const ogImage = settings?.og_image_url || '/og-image.png';
 
   return (
     <div className="min-h-screen">

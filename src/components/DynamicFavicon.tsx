@@ -87,8 +87,9 @@ export const DynamicFavicon = () => {
   const { data: settings } = useQuery({
     queryKey: ['site-settings-favicon'],
     queryFn: fetchFaviconSettings,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60 * 1000,
     refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {

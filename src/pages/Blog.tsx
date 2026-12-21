@@ -80,12 +80,12 @@ const Blog = () => {
       <main className="flex-1 bg-gradient-to-br from-background to-muted/20">
         {/* Hero Section */}
         <section 
-          className="relative bg-cover bg-center py-20 text-white overflow-hidden bg-gradient-to-r from-primary to-primary/80"
-          style={{ 
-            backgroundImage: settings?.banner_blog_url 
-              ? `url(${settings.banner_blog_url})` 
-              : 'none' 
-          }}
+          className={`relative bg-cover bg-center py-20 text-white overflow-hidden ${settings?.banner_blog_url ? 'bg-rio-blue' : 'bg-gradient-to-r from-primary to-primary/80'}`}
+          style={
+            settings?.banner_blog_url
+              ? { backgroundImage: `url("${settings.banner_blog_url}")` }
+              : undefined
+          }
         >
           {settings?.banner_blog_url && (
             <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>

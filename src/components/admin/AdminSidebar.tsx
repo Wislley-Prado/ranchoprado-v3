@@ -53,10 +53,14 @@ export const AdminSidebar = () => {
       <div className="p-6 border-b">
         <Link to="/admin" className="flex items-center gap-3">
           <img
+            key={logoSrc}
             src={logoSrc}
             alt="Rancho Prado"
             onError={(e) => {
-              e.currentTarget.src = '/logo-rancho-prado.png';
+              if (!e.currentTarget.dataset.fallbackApplied) {
+                e.currentTarget.dataset.fallbackApplied = '1';
+                e.currentTarget.src = '/logo-rancho-prado.png';
+              }
             }}
             className="w-10 h-10 object-contain drop-shadow"
           />

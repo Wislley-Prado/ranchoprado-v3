@@ -79,12 +79,12 @@ const PackagesIndexDynamic = () => {
       
       {/* Hero Section */}
       <section 
-        className="relative py-20 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground bg-cover bg-center overflow-hidden"
-        style={{ 
-          backgroundImage: settings?.banner_pacotes_url 
-            ? `url(${settings.banner_pacotes_url})` 
-            : 'none' 
-        }}
+        className={`relative py-20 text-primary-foreground bg-cover bg-center overflow-hidden ${settings?.banner_pacotes_url ? 'bg-rio-blue' : 'bg-gradient-to-r from-primary to-primary/80'}`}
+        style={
+          settings?.banner_pacotes_url
+            ? { backgroundImage: `url("${settings.banner_pacotes_url}")` }
+            : undefined
+        }
       >
         <div className={`absolute inset-0 ${settings?.banner_pacotes_url ? 'bg-black/40 backdrop-blur-[1px]' : 'bg-black/10'}`}></div>
         <div className="relative container mx-auto px-4 text-center z-10">

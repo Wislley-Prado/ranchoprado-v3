@@ -11,8 +11,8 @@ export const TTL = {
   SEMI_DYNAMIC: 10 * 60 * 1000,
   // Dados dinâmicos - 60 segundos
   DYNAMIC: 60 * 1000,
-  // Configurações do site - 1 hora
-  SETTINGS: 60 * 60 * 1000,
+  // Configurações do site - 1 minuto (para logo, favicon e banners atualizarem rápido)
+  SETTINGS: 60 * 1000,
   // Listas principais - 15 minutos
   LISTS: 15 * 60 * 1000,
   // Estatísticas admin - 1 hora (economia máxima)

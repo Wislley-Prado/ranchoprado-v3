@@ -57,8 +57,13 @@ const RanchCard = ({ ranch }: RanchCardProps) => {
               className="h-48 w-full object-cover"
               onError={(e) => {
                 const original = getOriginalUrl(ranch.images[0]);
-                if (e.currentTarget.src !== original) {
+                if (e.currentTarget.src !== original && !e.currentTarget.dataset.triedOriginal) {
+                  e.currentTarget.dataset.triedOriginal = '1';
                   e.currentTarget.src = original;
+                } else if (!e.currentTarget.dataset.fallbackApplied) {
+                  e.currentTarget.dataset.fallbackApplied = '1';
+                  e.currentTarget.removeAttribute('srcset');
+                  e.currentTarget.src = '/placeholder.svg';
                 }
               }}
             />

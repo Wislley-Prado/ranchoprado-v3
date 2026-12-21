@@ -30,6 +30,17 @@ const BlogCard = ({ post }: BlogCardProps) => {
           loading="lazy"
           decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          onError={(e) => {
+            const original = getOriginalUrl(post.image);
+            if (e.currentTarget.src !== original && !e.currentTarget.dataset.triedOriginal) {
+              e.currentTarget.dataset.triedOriginal = '1';
+              e.currentTarget.src = original;
+            } else if (!e.currentTarget.dataset.fallbackApplied) {
+              e.currentTarget.dataset.fallbackApplied = '1';
+              e.currentTarget.removeAttribute('srcset');
+              e.currentTarget.src = '/placeholder.svg';
+            }
+          }}
         />
       </div>
       <CardHeader className="pb-3">

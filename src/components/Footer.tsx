@@ -34,10 +34,14 @@ const Footer = () => {
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
               <img
-                src={(settings as any)?.logo_url || '/logo-rancho-prado.png'}
+                key={settings?.logo_url || '/logo-rancho-prado.png'}
+                src={settings?.logo_url || '/logo-rancho-prado.png'}
                 alt="Rancho Prado"
                 onError={(e) => {
-                  e.currentTarget.src = '/logo-rancho-prado.png';
+                  if (!e.currentTarget.dataset.fallbackApplied) {
+                    e.currentTarget.dataset.fallbackApplied = '1';
+                    e.currentTarget.src = '/logo-rancho-prado.png';
+                  }
                 }}
                 className="h-12 w-12 object-contain drop-shadow-lg hover:scale-105 transition-transform duration-300"
               />
