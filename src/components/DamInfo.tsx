@@ -1,9 +1,11 @@
 
 import React, { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { Droplets, TrendingUp, Activity, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Droplets, TrendingUp, Activity, RefreshCw, ArrowRight } from 'lucide-react';
 import { useDamData } from '@/hooks/useDamData';
 import { getStatusFromLevel } from '@/utils/damStatus';
 import { Condition } from '@/types/damData';
@@ -14,7 +16,11 @@ import DamDashboard from './dam/DamDashboard';
 import DamHistoryChart from './dam/DamHistoryChart';
 import CemigDamCard from './dam/CemigDamCard';
 
-const DamInfo = () => {
+interface DamInfoProps {
+  isDedicatedPage?: boolean;
+}
+
+const DamInfo = ({ isDedicatedPage = false }: DamInfoProps) => {
   const { data: damData, isLoading, error, refetch, dataUpdatedAt } = useDamData();
   const renderCount = useRef(0);
   renderCount.current += 1;
@@ -143,6 +149,18 @@ const DamInfo = () => {
           <div className="space-y-6">
           </div>
         </div>
+
+        {!isDedicatedPage && (
+          <div className="text-center mt-10">
+            <Button asChild size="lg" className="bg-rio-blue hover:bg-rio-blue/90 text-white shadow-md">
+              <Link to="/nivel-da-represa">
+                <Droplets className="h-5 w-5 mr-2" />
+                Ver Página Completa do Nível da Represa
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
     </section>
   );

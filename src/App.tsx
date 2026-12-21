@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PWALifecycle } from "@/components/PWALifecycle";
@@ -20,7 +20,9 @@ import NotFound from "./pages/NotFound";
 
 // Lazy load - public secondary pages
 const LiveStream = React.lazy(() => import("./pages/LiveStream"));
+const Ranchos = React.lazy(() => import("./pages/Ranchos"));
 const RanchoDetalhes = React.lazy(() => import("./pages/RanchoDetalhes"));
+const NivelRepresa = React.lazy(() => import("./pages/NivelRepresa"));
 const PackageVip = React.lazy(() => import("./pages/PackageVip"));
 const PackageLuxo = React.lazy(() => import("./pages/PackageLuxo"));
 const PackageDiamante = React.lazy(() => import("./pages/PackageDiamante"));
@@ -102,7 +104,10 @@ const App = () => {
                 {/* Public Routes */}
                 <Route path="/" element={<Index />} />
                 <Route path="/live" element={<LiveStream />} />
+                <Route path="/ranchos" element={<Ranchos />} />
                 <Route path="/rancho/:slug" element={<RanchoDetalhes />} />
+                <Route path="/nivel-da-represa" element={<NivelRepresa />} />
+                <Route path="/represa" element={<Navigate to="/nivel-da-represa" replace />} />
                 <Route path="/pacotes" element={<PackagesIndexDynamic />} />
                 <Route path="/pacote/:slug" element={<PacoteDetalhes />} />
                 <Route path="/pacotes-estaticos" element={<PackagesIndex />} />

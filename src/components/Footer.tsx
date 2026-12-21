@@ -1,31 +1,12 @@
 import React from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Facebook, Instagram, Youtube, Download } from 'lucide-react';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { usePWALifecycle } from '@/hooks/usePWALifecycle';
 
 const Footer = () => {
-  const navigate = useNavigate();
   const { data: settings } = useSiteSettings();
-  const location = useLocation();
-  const { isInstallable, isInstalled, canInstallNatively, installApp, isIOS } = usePWALifecycle();
-
-  const handleNavClick = (href: string, hash: string) => {
-    if (hash) {
-      if (location.pathname === '/') {
-        const element = document.getElementById(hash);
-        element?.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        navigate('/');
-        setTimeout(() => {
-          const element = document.getElementById(hash);
-          element?.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-      }
-    } else {
-      navigate(href);
-    }
-  };
+  const { isInstallable, isInstalled, canInstallNatively, installApp } = usePWALifecycle();
 
   return <footer className="bg-gray-900 text-white mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -61,45 +42,53 @@ const Footer = () => {
             <h4 className="text-lg font-semibold">Navegação</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <button 
-                  onClick={() => handleNavClick('/', '')}
-                  className="text-gray-300 hover:text-sunset-orange transition-colors bg-transparent border-none cursor-pointer"
+                <Link
+                  to="/"
+                  className="text-gray-300 hover:text-sunset-orange transition-colors"
                 >
                   Início
-                </button>
+                </Link>
               </li>
               <li>
-                <button 
-                  onClick={() => handleNavClick('/', 'ranchos')}
-                  className="text-gray-300 hover:text-sunset-orange transition-colors bg-transparent border-none cursor-pointer"
+                <Link
+                  to="/ranchos"
+                  className="text-gray-300 hover:text-sunset-orange transition-colors"
                 >
                   Ranchos
-                </button>
+                </Link>
               </li>
               <li>
-                <button 
-                  onClick={() => handleNavClick('/pacotes', '')}
-                  className="text-gray-300 hover:text-sunset-orange transition-colors bg-transparent border-none cursor-pointer"
+                <Link
+                  to="/nivel-da-represa"
+                  className="text-gray-300 hover:text-sunset-orange transition-colors"
+                >
+                  Nível da Represa
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/pacotes"
+                  className="text-gray-300 hover:text-sunset-orange transition-colors"
                 >
                   Pacotes
-                </button>
+                </Link>
               </li>
               <li>
-                <button 
-                  onClick={() => handleNavClick('/blog', '')}
-                  className="text-gray-300 hover:text-sunset-orange transition-colors bg-transparent border-none cursor-pointer"
+                <Link
+                  to="/blog"
+                  className="text-gray-300 hover:text-sunset-orange transition-colors"
                 >
                   Blog
-                </button>
+                </Link>
               </li>
               {settings?.youtube_live_url && (
                 <li>
-                  <button 
-                    onClick={() => handleNavClick('/live', '')}
-                    className="text-gray-300 hover:text-sunset-orange transition-colors bg-transparent border-none cursor-pointer"
+                  <Link
+                    to="/live"
+                    className="text-gray-300 hover:text-sunset-orange transition-colors"
                   >
                     Transmissão Ao Vivo
-                  </button>
+                  </Link>
                 </li>
               )}
             </ul>

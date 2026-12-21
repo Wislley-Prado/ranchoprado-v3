@@ -1,6 +1,8 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import RanchCard from './RanchCard';
-import { MapPin, Star, Loader2 } from 'lucide-react';
+import { Button } from './ui/button';
+import { MapPin, Star, Loader2, ArrowRight } from 'lucide-react';
 import { useRanchos, useSiteSettings } from '@/hooks/useOptimizedData';
 
 const RanchosSection = () => {
@@ -90,6 +92,16 @@ const RanchosSection = () => {
             </p>
           </div>
         )}
+
+        {/* CTA para página dedicada de Ranchos */}
+        <div className="text-center mt-10">
+          <Button asChild size="lg" className="bg-rio-blue hover:bg-rio-blue/90 text-white shadow-md">
+            <Link to="/ranchos">
+              Ver Todos os Ranchos
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Link>
+          </Button>
+        </div>
 
         {/* Stats Section */}
         <div className="mt-16 bg-white rounded-xl p-8 shadow-lg">

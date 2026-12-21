@@ -9,11 +9,13 @@ import BlogCard from '@/components/BlogCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Home, Compass, Droplets, Package } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
+import WhatsAppButton from '@/components/WhatsAppButton';
 
 const POSTS_PER_PAGE = 9;
+const BLOG_PAGE_URL = 'https://ranchoprado.com.br/blog';
 
 const Blog = () => {
   const { data: settings } = useSiteSettings();
@@ -62,17 +64,69 @@ const Blog = () => {
     setCurrentPage(1);
   }, [searchTerm, categoryFilter]);
 
+  const ogImage = settings?.banner_blog_url || settings?.og_image_url || '/og-image.png';
+
+  const structuredData = React.useMemo(() => {
+    const blogPostsLd = (posts || []).slice(0, 20).map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      url: `https://ranchoprado.com.br/blog/${p.slug}`,
+      name: p.titulo,
+    }));
+
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Blog',
+          name: 'Blog Rancho Prado — Pesca no Rio São Francisco',
+          description:
+            'Dicas, guias, notícias e informações sobre pesca esportiva, ranchos e turismo no Rio São Francisco em Três Marias/MG.',
+          url: BLOG_PAGE_URL,
+          inLanguage: 'pt-BR',
+        },
+        {
+          '@type': 'ItemList',
+          numberOfItems: blogPostsLd.length,
+          itemListElement: blogPostsLd,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Início',
+              item: 'https://ranchoprado.com.br/',
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Blog',
+              item: BLOG_PAGE_URL,
+            },
+          ],
+        },
+      ],
+    };
+  }, [posts]);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Helmet>
-        <title>Blog Rancho Prado | Dicas de Pesca no Rio São Francisco</title>
-        <meta name="description" content="Dicas, novidades e informações sobre pesca no Rio São Francisco. Aprenda técnicas, conheça os melhores pontos e fique por dentro das novidades." />
-        <meta property="og:title" content="Blog Rancho Prado | Dicas de Pesca" />
-        <meta property="og:description" content="Dicas, novidades e informações sobre pesca no Rio São Francisco." />
-        <meta property="og:image" content="/og-image.png" />
-        <meta property="og:url" content="https://ranchoprado.com.br/blog" />
+        <title>Blog Rancho Prado | Dicas de Pesca no Rio São Francisco e Três Marias</title>
+        <meta name="description" content="Dicas, guias, novidades e informações sobre pesca no Rio São Francisco em Três Marias/MG. Aprenda técnicas, iscas, melhores épocas e notícias da região." />
+        <meta name="keywords" content="blog pesca Rio São Francisco, dicas de pesca Três Marias, pesca dourado surubim curimba, turismo Três Marias MG, Rancho Prado" />
+        <link rel="canonical" href={BLOG_PAGE_URL} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Blog Rancho Prado | Dicas de Pesca no Rio São Francisco" />
+        <meta property="og:description" content="Dicas, novidades e informações sobre pesca no Rio São Francisco em Três Marias/MG." />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:url" content={BLOG_PAGE_URL} />
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Blog Rancho Prado | Dicas de Pesca" />
-        <meta name="twitter:image" content="/og-image.png" />
+        <meta name="twitter:image" content={ogImage} />
+        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>
       
       <Header />
@@ -92,6 +146,14 @@ const Blog = () => {
           )}
           
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/80 mb-4">
+              <Link to="/" className="hover:text-white flex items-center gap-1">
+                <Home className="h-3.5 w-3.5" />
+                Início
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="text-white font-medium">Blog</span>
+            </nav>
             <h1 className="text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">Blog Rancho Prado</h1>
             <p className="text-lg md:text-xl opacity-95 max-w-2xl drop-shadow-md">
               Dicas, novidades e informações sobre pesca no Rio São Francisco
@@ -210,8 +272,51 @@ const Blog = () => {
             </>
           )}
         </section>
+        {/* Links internos SEO */}
+        <section className="bg-muted/30 border-t py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-xl font-bold text-foreground mb-5">
+              Planeje sua pescaria em Três Marias
+            </h2>
+            <div className="grid sm:grid-cols-3 gap-4">
+              <Link
+                to="/ranchos"
+                className="flex items-center gap-3 p-4 rounded-xl bg-card border hover:border-rio-blue transition-colors"
+              >
+                <Compass className="h-6 w-6 text-rio-blue shrink-0" />
+                <div>
+                  <div className="font-semibold text-foreground">Ranchos para Aluguel</div>
+                  <div className="text-xs text-muted-foreground">Hospedagem completa à beira do rio</div>
+                </div>
+              </Link>
+
+              <Link
+                to="/nivel-da-represa"
+                className="flex items-center gap-3 p-4 rounded-xl bg-card border hover:border-rio-blue transition-colors"
+              >
+                <Droplets className="h-6 w-6 text-water-green shrink-0" />
+                <div>
+                  <div className="font-semibold text-foreground">Nível da Represa Hoje</div>
+                  <div className="text-xs text-muted-foreground">Volume útil, vazão e previsão do tempo</div>
+                </div>
+              </Link>
+
+              <Link
+                to="/pacotes"
+                className="flex items-center gap-3 p-4 rounded-xl bg-card border hover:border-rio-blue transition-colors"
+              >
+                <Package className="h-6 w-6 text-sunset-orange shrink-0" />
+                <div>
+                  <div className="font-semibold text-foreground">Pacotes de Pesca</div>
+                  <div className="text-xs text-muted-foreground">Roteiros com barco, guia e estrutura</div>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
+      <WhatsAppButton />
       <Footer />
     </div>
   );

@@ -33,6 +33,7 @@ const Index = () => {
     <div className="min-h-screen">
       <Helmet>
         <title>Rancho Prado | Rio São Francisco ao Vivo - Pesca em Três Marias/MG</title>
+        <link rel="canonical" href="https://ranchoprado.com.br/" />
         <meta name="description" content="Sua experiência de pesca no Rio São Francisco começa no Rancho Prado! Ranchos exclusivos, pacotes personalizados e estrutura completa em Três Marias/MG." />
         <meta property="og:title" content="Rancho Prado | Rio São Francisco ao Vivo" />
         <meta property="og:description" content="Sua experiência de pesca no Rio São Francisco começa no Rancho Prado! Ranchos exclusivos e pacotes personalizados em Três Marias/MG." />
