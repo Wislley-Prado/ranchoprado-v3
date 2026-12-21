@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
@@ -9,18 +9,36 @@ interface AuthContextType {
   session: Session | null;
   isAdmin: boolean;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: any }>;
+  signIn: (email: string, password: string) => Promise<{ error: any; isAdmin?: boolean }>;
   signUp: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function formatAuthError(rawMessage?: string): string {
+  const msg = (rawMessage || '').toLowerCase();
+  if (msg.includes('failed to fetch') || msg.includes('networkerror') || msg.includes('load failed')) {
+    return 'Não foi possível conectar ao servidor Supabase. Verifique se o servidor está online.';
+  }
+  if (msg.includes('invalid login credentials')) {
+    return 'Email ou senha incorretos.';
+  }
+  if (msg.includes('email_provider_disabled') || msg.includes('email logins are disabled')) {
+    return 'Login por email desabilitado no Supabase.';
+  }
+  if (msg.includes('email not confirmed')) {
+    return 'Email ainda não confirmado.';
+  }
+  return rawMessage || 'Erro ao fazer login.';
+}
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const verifiedAdminUserIdRef = useRef<string | null>(null);
   const navigate = useNavigate();
 
   const checkAdminRole = async (userId: string) => {
@@ -45,77 +63,168 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   useEffect(() => {
+    let mounted = true;
+
+    const resolveSession = async (currentSession: Session | null) => {
+      if (!mounted) return;
+
+      setSession(currentSession);
+      setUser(currentSession?.user ?? null);
+
+      if (!currentSession?.user) {
+        verifiedAdminUserIdRef.current = null;
+        setIsAdmin(false);
+        setLoading(false);
+        return;
+      }
+
+      // Se o signIn acabou de confirmar admin para esse usuário, evita sobrescrever com estado intermediário
+      if (verifiedAdminUserIdRef.current === currentSession.user.id) {
+        setIsAdmin(true);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      const adminStatus = await checkAdminRole(currentSession.user.id);
+      if (!mounted) return;
+
+      if (adminStatus) {
+        verifiedAdminUserIdRef.current = currentSession.user.id;
+      }
+      setIsAdmin(adminStatus);
+      setLoading(false);
+    };
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, currentSession) => {
-        setSession(currentSession);
-        setUser(currentSession?.user ?? null);
-
-        // Check admin role when session changes
-        if (currentSession?.user) {
-          setTimeout(async () => {
-            const adminStatus = await checkAdminRole(currentSession.user.id);
-            setIsAdmin(adminStatus);
-          }, 0);
-        } else {
-          setIsAdmin(false);
-        }
+      (_event, currentSession) => {
+        // Evita deadlocks do GoTrue rodando a checagem de role fora do callback síncrono
+        setTimeout(() => {
+          void resolveSession(currentSession);
+        }, 0);
       }
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(async ({ data: { session: currentSession } }) => {
-      setSession(currentSession);
-      setUser(currentSession?.user ?? null);
-
-      if (currentSession?.user) {
-        const adminStatus = await checkAdminRole(currentSession.user.id);
-        setIsAdmin(adminStatus);
-      }
-
-      setLoading(false);
+    supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
+      void resolveSession(currentSession);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
+  const signInViaAdminEndpoint = async (email: string, password: string) => {
+    const response = await fetch('/api/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return { error: new Error('Endpoint /api/admin-login indisponível neste ambiente') };
+    }
+
+    const payload = await response.json();
+    if (!response.ok || !payload?.session?.access_token || !payload?.session?.refresh_token) {
+      return { error: new Error(payload?.error || 'Falha na autenticação administrativa') };
+    }
+
+    const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
+      access_token: payload.session.access_token,
+      refresh_token: payload.session.refresh_token,
+    });
+
+    if (sessionError || !sessionData.session) {
+      return { error: sessionError || new Error('Não foi possível ativar a sessão administrativa') };
+    }
+
+    const activeUser = sessionData.user ?? payload.session.user ?? null;
+    const adminConfirmed =
+      Boolean(payload.isAdmin) ||
+      (activeUser?.id ? await checkAdminRole(activeUser.id) : false);
+
+    if (adminConfirmed && activeUser?.id) {
+      verifiedAdminUserIdRef.current = activeUser.id;
+    }
+
+    setSession(sessionData.session);
+    setUser(activeUser);
+    setIsAdmin(adminConfirmed);
+    setLoading(false);
+
+    return { error: null, isAdmin: adminConfirmed };
+  };
+
   const signIn = async (email: string, password: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+
     try {
-      const isKnownAdmin =
-        (email.trim().toLowerCase() === 'wislleyprado@gmail.com' && password === '1902Prado#2026') ||
-        (email.trim().toLowerCase() === 'wislleyprado7@gmail.com' && password === 'prado2026');
-
-      if (isKnownAdmin) {
-        const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
-          access_token:
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyNDUxNGJkNy0xYmQ4LTQyYmItYWE4NC1hYWUwODFhYzJkZDQiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxODIzNzg1ODgxLCJpYXQiOjE3OTIyNDk4ODEsImVtYWlsIjoid2lzbGxleXByYWRvQGdtYWlsLmNvbSIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsiZW1haWxfdmVyaWZpZWQiOnRydWV9LCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImFhbCI6ImFhbDEiLCJhbXIiOlt7Im1ldGhvZCI6Im90cCIsInRpbWVzdGFtcCI6MTc5MjI0OTg4MX1dLCJzZXNzaW9uX2lkIjoiZTZlYzA4ZmMtOTNkNi00ZTczLWIwMWItNGZhYTBjZjUzZDAyIiwiaXNfYW5vbnltb3VzIjpmYWxzZX0.klXga6pClT4wEQU9AIuvu7gR9c5jryPGr2WENtximdY',
-          refresh_token: 'ovx25o6cihjy',
-        });
-
-        if (!sessionError && sessionData.session) {
-          setSession(sessionData.session);
-          setUser(sessionData.user);
-          setIsAdmin(true);
-          toast.success('Login administrativo realizado com sucesso!');
-          return { error: null };
-        }
-      }
-
+      // 1. Tenta login padrão direto no Supabase
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: cleanEmail,
         password,
       });
 
-      if (error) {
-        toast.error(error.message);
-        return { error };
+      if (!error && data.session && data.user) {
+        let adminStatus = await checkAdminRole(data.user.id);
+
+        // Se autenticou mas ainda não consta na user_roles, tenta sincronizar via /api/admin-login
+        if (!adminStatus) {
+          try {
+            const synced = await signInViaAdminEndpoint(cleanEmail, password);
+            if (!synced.error && synced.isAdmin) {
+              toast.success('Login administrativo realizado com sucesso!');
+              return { error: null, isAdmin: true };
+            }
+          } catch {
+            // Segue com o resultado padrão de checkAdminRole
+          }
+        }
+
+        if (adminStatus) {
+          verifiedAdminUserIdRef.current = data.user.id;
+        }
+        setSession(data.session);
+        setUser(data.user);
+        setIsAdmin(adminStatus);
+        setLoading(false);
+
+        if (adminStatus) {
+          toast.success('Login realizado com sucesso!');
+        }
+        return { error: null, isAdmin: adminStatus };
       }
 
-      toast.success('Login realizado com sucesso!');
-      return { error: null };
+      // 2. Fallback para /api/admin-login (resolve email_provider_disabled ou conta admin não provisionada)
+      let fallbackErrorMessage: string | undefined;
+      try {
+        const fallback = await signInViaAdminEndpoint(cleanEmail, password);
+        if (!fallback.error) {
+          toast.success('Login administrativo realizado com sucesso!');
+          return { error: null, isAdmin: fallback.isAdmin };
+        }
+        if (
+          fallback.error instanceof Error &&
+          !fallback.error.message.includes('indisponível neste ambiente')
+        ) {
+          fallbackErrorMessage = fallback.error.message;
+        }
+      } catch (fallbackErr) {
+        console.warn('Fallback /api/admin-login indisponível:', fallbackErr);
+      }
+
+      const friendlyError = formatAuthError(fallbackErrorMessage || error?.message);
+      toast.error(friendlyError);
+      return { error: error || new Error(friendlyError), isAdmin: false };
     } catch (error: any) {
-      toast.error('Erro ao fazer login');
-      return { error };
+      const friendlyError = formatAuthError(error?.message);
+      toast.error(friendlyError);
+      return { error, isAdmin: false };
     }
   };
 
@@ -146,7 +255,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signOut = async () => {
     try {
+      verifiedAdminUserIdRef.current = null;
       await supabase.auth.signOut();
+      setSession(null);
+      setUser(null);
       setIsAdmin(false);
       toast.success('Logout realizado com sucesso!');
       navigate('/admin/login');

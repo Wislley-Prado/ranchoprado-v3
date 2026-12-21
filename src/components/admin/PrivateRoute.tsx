@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -9,7 +10,7 @@ interface PrivateRouteProps {
 }
 
 export const PrivateRoute = ({ children }: PrivateRouteProps) => {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isAdmin, loading, signOut } = useAuth();
   const location = useLocation();
 
   useEffect(() => {
@@ -50,6 +51,9 @@ export const PrivateRoute = ({ children }: PrivateRouteProps) => {
           <p className="text-sm text-muted-foreground">
             Entre em contato com o administrador se precisar de acesso.
           </p>
+          <Button variant="outline" onClick={() => void signOut()}>
+            Sair e tentar outra conta
+          </Button>
         </div>
       </div>
     );

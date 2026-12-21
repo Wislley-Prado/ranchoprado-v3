@@ -46,13 +46,17 @@ const AdminLogin = () => {
 
     setIsLoading(true);
 
-    const { error } = await signIn(validation.data.email, validation.data.password);
+    const { error, isAdmin: signedInAsAdmin } = await signIn(
+      validation.data.email,
+      validation.data.password
+    );
 
     if (!error) {
-      // Wait a bit for admin check, then navigate
-      setTimeout(() => {
-        navigate('/admin');
-      }, 500);
+      if (signedInAsAdmin) {
+        navigate('/admin', { replace: true });
+      } else {
+        toast.error('Sua conta não possui permissão de administrador.');
+      }
     }
 
     setIsLoading(false);
