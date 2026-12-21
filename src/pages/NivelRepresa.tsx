@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import DamInfo from '@/components/DamInfo';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import { useDamData } from '@/hooks/useDamData';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { ChevronRight, Home, Droplets, Compass, BookOpen, Moon, CloudSun } from 'lucide-react';
@@ -207,6 +208,8 @@ const NivelRepresa = () => {
             </div>
           </div>
         </section>
+        {/* Propaganda / Patrocinado no final da página */}
+        <AnunciosSection posicao="final_represa" />
       </main>
 
       <WhatsAppButton />

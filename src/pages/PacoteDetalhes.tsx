@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import { Loader2, Fish, Home, Map, Utensils, Wifi, Car, Shield, Play, MapPin, Navigation, Compass, ExternalLink, Copy } from 'lucide-react';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
 import { usePacoteAnalytics, dispararPixel } from '@/hooks/usePacoteAnalytics';
@@ -434,6 +435,8 @@ const PacoteDetalhes = () => {
           </div>
         </section>
       </PackagePageLayout>
+      {/* Propaganda / Patrocinado no final da página */}
+      <AnunciosSection posicao="final_pacote_detalhes" />
       <Footer />
     </>
   );

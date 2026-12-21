@@ -9,6 +9,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
+import { AnunciosSection } from '@/components/AnunciosSection';
 
 interface Pacote {
   id: string;
@@ -242,6 +243,9 @@ const PackagesIndexDynamic = () => {
           </Button>
         </div>
       </section>
+
+      {/* Propaganda / Patrocinado no final da página */}
+      <AnunciosSection posicao="final_pacotes" />
 
       <Footer />
     </div>

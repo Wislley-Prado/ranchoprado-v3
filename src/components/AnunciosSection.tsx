@@ -8,9 +8,10 @@ import { ExternalLink, ChevronLeft, ChevronRight, MapPin, Ruler, DollarSign } fr
 import { useAnuncios, Anuncio } from '@/hooks/useOptimizedData';
 import useEmblaCarousel from 'embla-carousel-react';
 import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
+import type { AdPosition } from '@/lib/adPositions';
 
 interface AnunciosSectionProps {
-  posicao: 'topo' | 'meio' | 'rodape' | 'sidebar';
+  posicao: AdPosition;
 }
 
 // Track which ads have been viewed in this session to avoid duplicate view counts

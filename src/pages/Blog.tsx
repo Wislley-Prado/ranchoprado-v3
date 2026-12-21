@@ -13,6 +13,7 @@ import { Search, ChevronLeft, ChevronRight, Home, Compass, Droplets, Package } f
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import { AnunciosSection } from '@/components/AnunciosSection';
 
 const POSTS_PER_PAGE = 9;
 const BLOG_PAGE_URL = 'https://ranchoprado.com.br/blog';
@@ -314,6 +315,8 @@ const Blog = () => {
             </div>
           </div>
         </section>
+        {/* Propaganda / Patrocinado no final da página */}
+        <AnunciosSection posicao="final_blog" />
       </main>
 
       <WhatsAppButton />

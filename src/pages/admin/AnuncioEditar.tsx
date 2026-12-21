@@ -11,9 +11,13 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { ArrowLeft, Save } from 'lucide-react';
 import { ImageUploader } from '@/components/admin/anuncio/ImageUploader';
+import { AD_POSITIONS } from '@/lib/adPositions';
+import { invalidateCacheByPrefix } from '@/lib/cacheService';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function AnuncioEditar() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -127,6 +131,8 @@ export default function AnuncioEditar() {
 
       if (error) throw error;
 
+      invalidateCacheByPrefix('anuncios');
+      queryClient.invalidateQueries(['anuncios']);
       toast.success('Anúncio atualizado com sucesso!');
       navigate('/admin/anuncios');
     } catch (error) {
@@ -320,16 +326,17 @@ export default function AnuncioEditar() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="posicao">Posição</Label>
+                <Label htmlFor="posicao">Local de Exibição (Patrocinado)</Label>
                 <Select value={formData.posicao} onValueChange={(value) => setFormData({ ...formData, posicao: value })}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="topo">Topo</SelectItem>
-                    <SelectItem value="meio">Meio</SelectItem>
-                    <SelectItem value="rodape">Rodapé</SelectItem>
-                    <SelectItem value="sidebar">Lateral</SelectItem>
+                    {AD_POSITIONS.map((pos) => (
+                      <SelectItem key={pos.value} value={pos.value}>
+                        {pos.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

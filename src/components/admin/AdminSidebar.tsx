@@ -27,7 +27,7 @@ const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'Ranchos', href: '/admin/ranchos', icon: Home },
   { name: 'Pacotes', href: '/admin/pacotes', icon: Package },
-  { name: 'Anúncios', href: '/admin/anuncios', icon: Megaphone },
+  { name: 'Patrocinado', href: '/admin/anuncios', icon: Megaphone },
   { name: 'Avaliações', href: '/admin/avaliacoes', icon: Star },
   { name: 'Estatísticas', href: '/admin/estatisticas-avaliacoes', icon: TrendingUp },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },

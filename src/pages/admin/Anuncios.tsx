@@ -27,6 +27,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { getAdPositionLabel } from '@/lib/adPositions';
+import { invalidateCacheByPrefix } from '@/lib/cacheService';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface Anuncio {
   id: string;
@@ -44,6 +47,7 @@ interface Anuncio {
 
 export default function Anuncios() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [anuncios, setAnuncios] = useState<Anuncio[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -81,6 +85,8 @@ export default function Anuncios() {
 
       if (error) throw error;
 
+      invalidateCacheByPrefix('anuncios');
+      queryClient.invalidateQueries(['anuncios']);
       toast.success('Anúncio excluído com sucesso');
       fetchAnuncios();
     } catch (error) {
@@ -100,6 +106,8 @@ export default function Anuncios() {
 
       if (error) throw error;
 
+      invalidateCacheByPrefix('anuncios');
+      queryClient.invalidateQueries(['anuncios']);
       toast.success(`Anúncio ${!currentStatus ? 'ativado' : 'desativado'} com sucesso`);
       fetchAnuncios();
     } catch (error) {
@@ -117,15 +125,7 @@ export default function Anuncios() {
     return tipos[tipo] || tipo;
   };
 
-  const getPosicaoLabel = (posicao: string) => {
-    const posicoes: Record<string, string> = {
-      topo: 'Topo',
-      meio: 'Meio',
-      rodape: 'Rodapé',
-      sidebar: 'Lateral'
-    };
-    return posicoes[posicao] || posicao;
-  };
+  const getPosicaoLabel = (posicao: string) => getAdPositionLabel(posicao);
 
   const isAtivo = (anuncio: Anuncio) => {
     if (!anuncio.ativo) return false;

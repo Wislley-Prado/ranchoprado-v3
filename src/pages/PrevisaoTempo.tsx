@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import WeatherDashboard from '@/components/WeatherDashboard';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import { useWeatherData } from '@/hooks/useWeatherData';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { ChevronRight, Home, CloudSun, Droplets, Moon, Compass, BookOpen } from 'lucide-react';
@@ -215,6 +216,8 @@ const PrevisaoTempo = () => {
             </div>
           </div>
         </section>
+        {/* Propaganda / Patrocinado no final da página */}
+        <AnunciosSection posicao="final_previsao_tempo" />
       </main>
 
       <WhatsAppButton />

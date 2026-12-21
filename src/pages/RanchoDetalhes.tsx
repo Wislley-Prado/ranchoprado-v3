@@ -5,6 +5,7 @@ import DOMPurify from 'dompurify';
 import { toast } from 'sonner';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import { ImageGallery } from '@/components/ImageGallery';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -583,6 +584,9 @@ const RanchoDetalhes = () => {
           </div>
         </section>
       )}
+
+      {/* Propaganda / Patrocinado no final da página */}
+      <AnunciosSection posicao="final_rancho_detalhes" />
 
       <Footer />
     </div>

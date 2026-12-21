@@ -7,6 +7,7 @@ import React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { cachedQuery, TTL, invalidateCacheByPrefix } from '@/lib/cacheService';
+import { PAGE_BOTTOM_POSITIONS } from '@/lib/adPositions';
 
 // ============= TYPES =============
 
@@ -537,14 +538,19 @@ export const useAllAnuncios = () => {
 
 /**
  * useAnuncios - Filtra anúncios por posição a partir da query consolidada.
+ * Posições de final de página também incluem anúncios configurados como "final_todas_paginas".
  */
 export const useAnuncios = (posicao: string) => {
   const { data: allAnuncios, isLoading, error } = useAllAnuncios();
   
-  const filtered = React.useMemo(
-    () => (allAnuncios || []).filter(a => a.posicao === posicao),
-    [allAnuncios, posicao]
-  );
+  const filtered = React.useMemo(() => {
+    const includeGlobalBottom = PAGE_BOTTOM_POSITIONS.has(posicao);
+    return (allAnuncios || []).filter(
+      (a) =>
+        a.posicao === posicao ||
+        (includeGlobalBottom && a.posicao === 'final_todas_paginas')
+    );
+  }, [allAnuncios, posicao]);
 
   return {
     data: filtered,

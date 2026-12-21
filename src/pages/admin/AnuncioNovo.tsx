@@ -13,9 +13,13 @@ import { toast } from 'sonner';
 import { ArrowLeft, Save, Sparkles } from 'lucide-react';
 import { ImageUploader } from '@/components/admin/anuncio/ImageUploader';
 import { AnuncioTemplates } from '@/components/admin/anuncio/AnuncioTemplates';
+import { AD_POSITIONS } from '@/lib/adPositions';
+import { invalidateCacheByPrefix } from '@/lib/cacheService';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function AnuncioNovo() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>(undefined);
   const [showImovelFields, setShowImovelFields] = useState(false);
@@ -90,6 +94,8 @@ export default function AnuncioNovo() {
 
       if (error) throw error;
 
+      invalidateCacheByPrefix('anuncios');
+      queryClient.invalidateQueries(['anuncios']);
       toast.success('Anúncio criado com sucesso!');
       navigate('/admin/anuncios');
     } catch (error) {
@@ -123,16 +129,17 @@ export default function AnuncioNovo() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="posicao">Posição</Label>
+            <Label htmlFor="posicao">Local de Exibição (Patrocinado)</Label>
             <Select value={formData.posicao} onValueChange={(value) => setFormData({ ...formData, posicao: value })}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="topo">Topo</SelectItem>
-                <SelectItem value="meio">Meio</SelectItem>
-                <SelectItem value="rodape">Rodapé</SelectItem>
-                <SelectItem value="sidebar">Lateral</SelectItem>
+                {AD_POSITIONS.map((pos) => (
+                  <SelectItem key={pos.value} value={pos.value}>
+                    {pos.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -201,6 +208,33 @@ export default function AnuncioNovo() {
             {renderManualConfig()}
           </TabsContent>
         </Tabs>
+
+        {/* Seletor sempre visível do local de exibição (incluindo final de cada página) */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Onde exibir esta propaganda (Patrocinado)</CardTitle>
+            <CardDescription>
+              Escolha uma área da Home, o final de uma página específica ou o final de todas as páginas
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="max-w-xl space-y-2">
+              <Label htmlFor="posicao-principal">Local de Exibição *</Label>
+              <Select value={formData.posicao} onValueChange={(value) => setFormData({ ...formData, posicao: value })}>
+                <SelectTrigger id="posicao-principal">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {AD_POSITIONS.map((pos) => (
+                    <SelectItem key={pos.value} value={pos.value}>
+                      {pos.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>

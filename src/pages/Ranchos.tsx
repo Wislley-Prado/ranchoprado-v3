@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import RanchCard from '@/components/RanchCard';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import { useRanchos, useSiteSettings } from '@/hooks/useOptimizedData';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -314,6 +315,8 @@ const Ranchos = () => {
             </div>
           </div>
         </section>
+        {/* Propaganda / Patrocinado no final da página */}
+        <AnunciosSection posicao="final_ranchos" />
       </main>
 
       <WhatsAppButton />

@@ -18,6 +18,7 @@ import { AutoShareButtons } from '@/components/blog/AutoShareButtons';
 import { PaidMediaBannerDisplay } from '@/components/blog/PaidMediaBannerDisplay';
 import RelatedPosts from '@/components/blog/RelatedPosts';
 import RecentPostsCarousel from '@/components/blog/RecentPostsCarousel';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import { SITE_CONFIG } from '@/lib/constants';
 
 const BlogPost = () => {
@@ -230,6 +231,9 @@ const BlogPost = () => {
 
       {/* Recent Posts Carousel */}
       <RecentPostsCarousel currentPostId={post.id} />
+
+      {/* Propaganda / Patrocinado no final da página */}
+      <AnunciosSection posicao="final_post_blog" />
 
       <Footer />
     </div>

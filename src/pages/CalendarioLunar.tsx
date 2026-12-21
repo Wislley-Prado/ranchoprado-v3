@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import LunarCalendar from '@/components/LunarCalendar';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import { useLunarData } from '@/hooks/useLunarData';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { ChevronRight, Home, Moon, Droplets, Compass, BookOpen, Package } from 'lucide-react';
@@ -213,6 +214,8 @@ const CalendarioLunar = () => {
             </div>
           </div>
         </section>
+        {/* Propaganda / Patrocinado no final da página */}
+        <AnunciosSection posicao="final_calendario_lunar" />
       </main>
 
       <WhatsAppButton />
