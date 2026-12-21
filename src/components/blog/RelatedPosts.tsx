@@ -1,6 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { getBlogPostPath } from '@/lib/blogUrls';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -79,7 +80,7 @@ const RelatedPosts = ({ currentPostId, categoria, tags }: RelatedPostsProps) => 
         {posts.map((post) => (
           <Link
             key={post.id}
-            to={`/blog/${post.slug}`}
+            to={getBlogPostPath(post.slug)}
             className="group"
           >
             <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow duration-300">

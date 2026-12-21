@@ -1,6 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { getBlogPostPath } from '@/lib/blogUrls';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -77,7 +78,7 @@ const RecentPostsCarousel = ({ currentPostId }: RecentPostsCarouselProps) => {
           <CarouselContent className="-ml-4">
             {posts.map((post) => (
               <CarouselItem key={post.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                <Link to={`/blog/${post.slug}`} className="group block h-full">
+                <Link to={getBlogPostPath(post.slug)} className="group block h-full">
                   <Card className="h-full overflow-hidden hover:shadow-xl transition-all duration-300 border-2 hover:border-primary/50">
                     {post.imagem_destaque && (
                       <div className="aspect-video overflow-hidden bg-muted">

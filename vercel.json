@@ -1,4 +1,121 @@
 {
+  "redirects": [
+    {
+      "source": "/rancho-tr%C3%AAs-marias",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/bem-vindo",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/tempo-e-clima-tr%C3%AAs-marias",
+      "destination": "/previsao-do-tempo",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/politica-de-privacidade",
+      "destination": "/politica-privacidade",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/politica-de-privacidade/termo-de-uso",
+      "destination": "/termos-de-uso",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/rancho-beira-rio-5",
+      "destination": "/rancho/Rancho-Beira-Rio-5",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/aldeia-dos-dourados",
+      "destination": "/rancho/rancho-aldeia-dos-dourados",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/o-rancho-prado-melhor-custo-beneficio",
+      "destination": "/ranchos",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/rancho-na-beira-do-rio",
+      "destination": "/ranchos",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/rancho-tr%C3%AAs-marias-escadinha_1",
+      "destination": "/ranchos",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/ranchos-exclusivos",
+      "destination": "/ranchos",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/rancho-em-tr%C3%AAs-marias-na-beira-do-rios",
+      "destination": "/ranchos",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/aluguel-temporada-tres-marias",
+      "destination": "/ranchos",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/ponto-tur%C3%ADsticos",
+      "destination": "/blog?categoria=Pontos%20Tur%C3%ADsticos",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/ponto-tur%C3%ADsticos/cachoeira-do-guara",
+      "destination": "/rancho-tr%C3%AAs-marias/blog/ponto-tur%C3%ADsticos/cachoeira-do-guar%C3%A1",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/nossas-musicas-2",
+      "destination": "/rancho-tr%C3%AAs-marias/nossas-musicas",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/rancho-a-venda",
+      "destination": "/rancho-tr%C3%AAs-marias/rancho-a-venda-em-tres-marias-minas-gerais",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/rancho-a-venda-tres-marias-minas-gerais",
+      "destination": "/rancho-tr%C3%AAs-marias/rancho-a-venda-em-tres-marias-minas-gerais",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/quando-acaba-a-piracema",
+      "destination": "/rancho-tr%C3%AAs-marias/blog/quando-acaba-a-piracema-em-minas-gerais",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/carnamarias-2023",
+      "destination": "/rancho-tr%C3%AAs-marias/blog/carnaval-tres-marias-2026",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/carnamarias-2024",
+      "destination": "/rancho-tr%C3%AAs-marias/blog/carnaval-tres-marias-2026",
+      "permanent": true
+    },
+    {
+      "source": "/rancho-tr%C3%AAs-marias/blog/carnaval-tr%C3%AAs-marias-2024",
+      "destination": "/rancho-tr%C3%AAs-marias/blog/carnaval-tres-marias-2026",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|ads\\.txt|robots\\.txt|sitemap\\.xml).*)",

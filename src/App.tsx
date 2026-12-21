@@ -131,6 +131,36 @@ const App = () => {
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/pacote-vip" element={<PackageVip />} />
+
+                {/* Legacy Google Sites Redirects (preservam autoridade SEO / 0 erros 404) */}
+                <Route path="/rancho-três-marias" element={<Navigate to="/" replace />} />
+                <Route path="/rancho-tres-marias" element={<Navigate to="/" replace />} />
+                <Route path="/rancho-três-marias/bem-vindo" element={<Navigate to="/" replace />} />
+                <Route path="/rancho-tres-marias/bem-vindo" element={<Navigate to="/" replace />} />
+                <Route path="/rancho-três-marias/blog" element={<Navigate to="/blog" replace />} />
+                <Route path="/rancho-tres-marias/blog" element={<Navigate to="/blog" replace />} />
+                <Route path="/rancho-três-marias/tempo-e-clima-três-marias" element={<Navigate to="/previsao-do-tempo" replace />} />
+                <Route path="/rancho-três-marias/politica-de-privacidade" element={<Navigate to="/politica-privacidade" replace />} />
+                <Route path="/rancho-três-marias/politica-de-privacidade/termo-de-uso" element={<Navigate to="/termos-de-uso" replace />} />
+                <Route path="/rancho-três-marias/rancho-beira-rio-5" element={<Navigate to="/rancho/Rancho-Beira-Rio-5" replace />} />
+                <Route path="/rancho-três-marias/blog/aldeia-dos-dourados" element={<Navigate to="/rancho/rancho-aldeia-dos-dourados" replace />} />
+                <Route path="/rancho-três-marias/o-rancho-prado-melhor-custo-beneficio" element={<Navigate to="/ranchos" replace />} />
+                <Route path="/rancho-três-marias/rancho-na-beira-do-rio" element={<Navigate to="/ranchos" replace />} />
+                <Route path="/rancho-três-marias/rancho-três-marias-escadinha_1" element={<Navigate to="/ranchos" replace />} />
+                <Route path="/rancho-três-marias/blog/ranchos-exclusivos" element={<Navigate to="/ranchos" replace />} />
+                <Route path="/rancho-três-marias/blog/rancho-em-três-marias-na-beira-do-rios" element={<Navigate to="/ranchos" replace />} />
+                <Route path="/rancho-três-marias/blog/aluguel-temporada-tres-marias" element={<Navigate to="/ranchos" replace />} />
+                <Route path="/rancho-três-marias/blog/ponto-turísticos" element={<Navigate to="/blog?categoria=Pontos%20Tur%C3%ADsticos" replace />} />
+                <Route path="/rancho-tres-marias/blog/ponto-turisticos" element={<Navigate to="/blog?categoria=Pontos%20Tur%C3%ADsticos" replace />} />
+
+                {/* Legacy Google Sites Exact Article Routes (mantêm a URL exata indexada no Google) */}
+                <Route path="/rancho-três-marias/blog/ponto-turísticos/:slug" element={<BlogPost />} />
+                <Route path="/rancho-três-marias/blog/ponto-turisticos/:slug" element={<BlogPost />} />
+                <Route path="/rancho-tres-marias/blog/ponto-turisticos/:slug" element={<BlogPost />} />
+                <Route path="/rancho-três-marias/blog/:slug" element={<BlogPost />} />
+                <Route path="/rancho-tres-marias/blog/:slug" element={<BlogPost />} />
+                <Route path="/rancho-três-marias/:slug" element={<BlogPost />} />
+                <Route path="/rancho-tres-marias/:slug" element={<BlogPost />} />
                 
                 {/* Admin Routes */}
                 <Route path="/admin/login" element={<AdminLogin />} />

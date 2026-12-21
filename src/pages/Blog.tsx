@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { getBlogPostCanonicalUrl, getBlogPostPath } from '@/lib/blogUrls';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BlogCard from '@/components/BlogCard';
@@ -21,9 +22,17 @@ const BLOG_PAGE_URL = 'https://ranchoprado.com.br/blog';
 
 const Blog = () => {
   const { data: settings } = useSiteSettings();
+  const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>(
+    () => searchParams.get('categoria') || 'all'
+  );
   const [currentPage, setCurrentPage] = useState(1);
+
+  React.useEffect(() => {
+    const cat = searchParams.get('categoria');
+    if (cat) setCategoryFilter(cat);
+  }, [searchParams]);
 
   const { data: posts, isLoading } = useQuery({
     queryKey: ['blog-posts', searchTerm, categoryFilter],
@@ -72,7 +81,7 @@ const Blog = () => {
     const blogPostsLd = (posts || []).slice(0, 20).map((p, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
-      url: `https://ranchoprado.com.br/blog/${p.slug}`,
+      url: getBlogPostCanonicalUrl(p.slug),
       name: p.titulo,
     }));
 
@@ -192,7 +201,7 @@ const Blog = () => {
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {currentPosts.map((post) => (
-                  <Link key={post.id} to={`/blog/${post.slug}`}>
+                  <Link key={post.id} to={getBlogPostPath(post.slug)}>
                     <BlogCard
                       post={{
                         id: post.id,

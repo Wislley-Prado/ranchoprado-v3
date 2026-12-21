@@ -19,34 +19,70 @@ import { PaidMediaBannerDisplay } from '@/components/blog/PaidMediaBannerDisplay
 import RelatedPosts from '@/components/blog/RelatedPosts';
 import RecentPostsCarousel from '@/components/blog/RecentPostsCarousel';
 import { AnunciosSection } from '@/components/AnunciosSection';
-import { SITE_CONFIG } from '@/lib/constants';
+import { getBlogPostCanonicalUrl, normalizeBlogSlug } from '@/lib/blogUrls';
+
+// Permitir iframes somente do YouTube (vídeos incorporados nos artigos)
+DOMPurify.addHook('uponSanitizeElement', (node, data) => {
+  if (data.tagName === 'iframe') {
+    const src = (node as Element).getAttribute('src') || '';
+    const isAllowedYoutube =
+      src.startsWith('https://www.youtube.com/embed/') ||
+      src.startsWith('https://www.youtube-nocookie.com/embed/');
+    if (!isAllowedYoutube) {
+      node.parentNode?.removeChild(node);
+    }
+  }
+});
 
 const BlogPost = () => {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug: rawSlug } = useParams<{ slug: string }>();
+  const resolvedSlug = React.useMemo(
+    () => (rawSlug ? normalizeBlogSlug(rawSlug) : undefined),
+    [rawSlug]
+  );
   const { data: siteSettings } = useSiteSettings();
 
   const { data: post, isLoading } = useQuery({
-    queryKey: ['blog-post', slug],
+    queryKey: ['blog-post', resolvedSlug],
     queryFn: async () => {
+      if (!resolvedSlug) return null;
+      // Busca primeiro pelo slug normalizado; se não achar, tenta o slug bruto
+      const candidates = rawSlug && rawSlug !== resolvedSlug
+        ? [resolvedSlug, rawSlug]
+        : [resolvedSlug];
+
       const { data, error } = await supabase
         .from('blog_posts')
         .select('*')
-        .eq('slug', slug)
+        .in('slug', candidates)
         .eq('publicado', true)
-        .single();
+        .limit(1)
+        .maybeSingle();
 
       if (error) throw error;
       return data;
     },
-    enabled: !!slug,
+    enabled: !!resolvedSlug,
   });
 
   // View count removed - using Google Analytics for accurate tracking
 
-  // Sanitize HTML content
+  // Sanitize HTML content (permitindo vídeos do YouTube via iframe seguro)
   const sanitizedContent = React.useMemo(() => {
     if (!post?.conteudo) return '';
-    return DOMPurify.sanitize(post.conteudo);
+    return DOMPurify.sanitize(post.conteudo, {
+      ADD_TAGS: ['iframe'],
+      ADD_ATTR: [
+        'allow',
+        'allowfullscreen',
+        'frameborder',
+        'loading',
+        'referrerpolicy',
+        'title',
+        'target',
+        'rel',
+      ],
+    });
   }, [post?.conteudo]);
 
   if (isLoading) {
@@ -91,8 +127,34 @@ const BlogPost = () => {
     );
   }
 
-  // Always use production domain for sharing URLs
-  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/blog/${post.slug}`;
+  // Always use exact canonical production URL (preserves Google SEO ranking)
+  const pageUrl = getBlogPostCanonicalUrl(post.slug);
+  const ogImage = post.imagem_destaque || 'https://ranchoprado.com.br/og-image.png';
+
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.titulo,
+    description: post.resumo || post.titulo,
+    image: ogImage,
+    url: pageUrl,
+    datePublished: post.data_publicacao || post.created_at,
+    dateModified: post.updated_at || post.data_publicacao || post.created_at,
+    author: {
+      '@type': 'Organization',
+      name: 'Rancho Prado',
+      url: 'https://ranchoprado.com.br',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Rancho Prado',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://ranchoprado.com.br/logo-rancho-prado.png',
+      },
+    },
+    inLanguage: 'pt-BR',
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -101,14 +163,15 @@ const BlogPost = () => {
         <meta name="description" content={post.resumo || post.titulo} />
         <meta property="og:title" content={post.titulo} />
         <meta property="og:description" content={post.resumo || post.titulo} />
-        <meta property="og:image" content={post.imagem_destaque || '/og-image.png'} />
+        <meta property="og:image" content={ogImage} />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:type" content="article" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={post.titulo} />
         <meta name="twitter:description" content={post.resumo || post.titulo} />
-        <meta name="twitter:image" content={post.imagem_destaque || '/og-image.png'} />
+        <meta name="twitter:image" content={ogImage} />
         <link rel="canonical" href={pageUrl} />
+        <script type="application/ld+json">{JSON.stringify(articleJsonLd)}</script>
       </Helmet>
       
       <Header />

@@ -6,6 +6,7 @@ import { BookOpen, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useBlogPosts, useSiteSettings } from '@/hooks/useOptimizedData';
 import { SectionBannerDivider } from './SectionBannerDivider';
+import { getBlogPostPath } from '@/lib/blogUrls';
 
 const BlogSection = () => {
   const [api, setApi] = React.useState<CarouselApi>();
@@ -72,7 +73,7 @@ const BlogSection = () => {
             <CarouselContent className="-ml-2 md:-ml-4">
               {recentPosts.map((post) => (
                 <CarouselItem key={post.id} className="pl-2 md:pl-4 basis-4/5 sm:basis-3/5 md:basis-1/2 lg:basis-1/3">
-                  <Link to={`/blog/${post.slug}`}>
+                  <Link to={getBlogPostPath(post.slug)}>
                     <BlogCard 
                       post={{
                         id: post.id,
