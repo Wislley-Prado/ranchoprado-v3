@@ -61,6 +61,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ranchoprado.com.br/pacote/pacote-paracatu-tudo-incluso</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ranchoprado.com.br/pacote/imersao-de-pesca-no-velho-chico</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ranchoprado.com.br/live</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>

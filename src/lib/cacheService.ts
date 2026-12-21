@@ -33,7 +33,7 @@ interface CacheStats {
 }
 
 // Storage key prefix
-const CACHE_PREFIX = 'prado_cache_v2_';
+const CACHE_PREFIX = 'prado_cache_v3_';
 const STATS_KEY = 'prado_cache_stats';
 
 // In-memory cache for faster access
