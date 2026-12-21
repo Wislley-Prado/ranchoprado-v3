@@ -53,10 +53,10 @@ async function fetchFaviconSettings(): Promise<{ favicon_url?: string | null; pw
     };
   }
 
-  // 2. Fallback para tabela direta (quando logado como admin e a view pública ainda não tem as colunas)
+  // 2. Fallback para tabela direta (usa select('*') para não depender do schema cache do PostgREST)
   const { data: directData } = await supabase
     .from('site_settings')
-    .select('favicon_url, pwa_icon_url')
+    .select('*')
     .limit(1)
     .maybeSingle();
 

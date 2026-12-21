@@ -65,7 +65,7 @@ const Configuracoes = () => {
         .from('site_settings')
         .select('*')
         .eq('id', SETTINGS_ID)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
 
@@ -128,8 +128,7 @@ const Configuracoes = () => {
       const newValue = !webhookPausado;
       const { error } = await supabase
         .from('site_settings')
-        .update({ dam_webhook_pausado: newValue } as any)
-        .eq('id', SETTINGS_ID);
+        .upsert({ id: SETTINGS_ID, dam_webhook_pausado: newValue } as any, { onConflict: 'id' });
 
       if (error) throw error;
 
@@ -163,8 +162,7 @@ const Configuracoes = () => {
     try {
       const { error } = await supabase
         .from('site_settings')
-        .update(settings)
-        .eq('id', SETTINGS_ID);
+        .upsert({ id: SETTINGS_ID, ...settings } as any, { onConflict: 'id' });
 
       if (error) throw error;
 

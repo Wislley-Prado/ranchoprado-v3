@@ -135,6 +135,70 @@ async function removeOldStorageFile(bucket, oldUrl) {
   }
 }
 
+async function saveBrandField(field, value) {
+  const patchRes = await fetch(
+    `${SUPABASE_URL}/rest/v1/site_settings?on_conflict=id`,
+    {
+      method: 'POST',
+      headers: getServiceHeaders({
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=representation',
+      }),
+      body: JSON.stringify({ id: SETTINGS_ID, [field]: value }),
+    }
+  );
+
+  if (patchRes.ok) {
+    const savedRows = await patchRes.json().catch(() => []);
+    if (Array.isArray(savedRows) && savedRows.length > 0) {
+      return { ok: true };
+    }
+  }
+
+  const errText = patchRes.ok ? 'Nenhum registro atualizado em site_settings.' : await patchRes.text();
+
+  // Fallback quando o PostgREST ainda está com schema cache antigo (PGRST204):
+  // grava em public.configuracoes e o trigger no Postgres sincroniza public.site_settings imediatamente
+  if (errText.includes('PGRST204') || errText.includes('schema cache')) {
+    const updRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/configuracoes?chave=eq.${encodeURIComponent(field)}`,
+      {
+        method: 'PATCH',
+        headers: getServiceHeaders({
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+        }),
+        body: JSON.stringify({ valor: value, tipo: 'brand_image' }),
+      }
+    );
+
+    if (updRes.ok) {
+      const updated = await updRes.json().catch(() => []);
+      if (Array.isArray(updated) && updated.length > 0) {
+        return { ok: true };
+      }
+    }
+
+    const insRes = await fetch(`${SUPABASE_URL}/rest/v1/configuracoes`, {
+      method: 'POST',
+      headers: getServiceHeaders({
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation',
+      }),
+      body: JSON.stringify({ chave: field, valor: value, tipo: 'brand_image' }),
+    });
+
+    if (insRes.ok) {
+      return { ok: true };
+    }
+
+    const insErr = await insRes.text();
+    return { ok: false, error: `Erro ao sincronizar "${field}" via configuracoes: ${insErr}` };
+  }
+
+  return { ok: false, error: errText };
+}
+
 export default async function handler(req) {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -165,21 +229,9 @@ export default async function handler(req) {
 
     if (action === 'remove') {
       await removeOldStorageFile(bucket, oldUrl);
-      const patchRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/site_settings?id=eq.${SETTINGS_ID}`,
-        {
-          method: 'PATCH',
-          headers: getServiceHeaders({
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal',
-          }),
-          body: JSON.stringify({ [field]: null }),
-        }
-      );
-
-      if (!patchRes.ok) {
-        const errText = await patchRes.text();
-        return jsonResponse({ error: `Erro ao limpar campo ${field}: ${errText}` }, 500);
+      const saveRes = await saveBrandField(field, null);
+      if (!saveRes.ok) {
+        return jsonResponse({ error: `Erro ao limpar campo ${field}: ${saveRes.error}` }, 500);
       }
 
       return jsonResponse({ ok: true });
@@ -221,22 +273,10 @@ export default async function handler(req) {
 
     const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${fileName}?t=${Date.now()}`;
 
-    const patchRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/site_settings?id=eq.${SETTINGS_ID}`,
-      {
-        method: 'PATCH',
-        headers: getServiceHeaders({
-          'Content-Type': 'application/json',
-          Prefer: 'return=representation',
-        }),
-        body: JSON.stringify({ [field]: publicUrl }),
-      }
-    );
-
-    if (!patchRes.ok) {
-      const errText = await patchRes.text();
+    const saveRes = await saveBrandField(field, publicUrl);
+    if (!saveRes.ok) {
       return jsonResponse(
-        { error: `Imagem enviada, mas erro ao salvar coluna "${field}" em site_settings: ${errText}` },
+        { error: `Imagem enviada, mas erro ao salvar coluna "${field}" em site_settings: ${saveRes.error}` },
         500
       );
     }

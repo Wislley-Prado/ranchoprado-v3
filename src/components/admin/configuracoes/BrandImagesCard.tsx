@@ -50,6 +50,35 @@ const getMimeType = (file: File, ext: string): string => {
   }
 };
 
+const saveBrandFieldDirect = async (field: string, value: string | null) => {
+  const { error } = await supabase
+    .from('site_settings')
+    .upsert({ id: SETTINGS_ID, [field]: value } as any, { onConflict: 'id' });
+
+  if (!error) return;
+
+  const msg = `${error.code || ''} ${error.message || ''}`;
+  if (msg.includes('PGRST204') || msg.includes('schema cache')) {
+    const { data: updated, error: updErr } = await supabase
+      .from('configuracoes')
+      .update({ valor: value, tipo: 'brand_image' })
+      .eq('chave', field)
+      .select('id');
+
+    if (updErr) throw updErr;
+    if (updated && updated.length > 0) return;
+
+    const { error: insErr } = await supabase
+      .from('configuracoes')
+      .insert({ chave: field, valor: value, tipo: 'brand_image' });
+
+    if (insErr) throw insErr;
+    return;
+  }
+
+  throw error;
+};
+
 const ImageUploader = ({ label, description, currentUrl, bucket, path, field, maxWidth, maxHeight, onUpdate, previewSize = 'w-16 h-16' }: ImageUploaderProps) => {
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -132,19 +161,14 @@ const ImageUploader = ({ label, description, currentUrl, bucket, path, field, ma
 
         const { error: uploadError } = await supabase.storage
           .from(bucket)
-          .upload(fileName, compressed, { cacheControl: '3600', contentType });
+          .upload(fileName, compressed, { cacheControl: '3600', contentType, upsert: true });
 
         if (uploadError) throw uploadError;
 
         const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(fileName);
         const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
 
-        const { error: updateError } = await supabase
-          .from('site_settings')
-          .update({ [field]: publicUrl } as any)
-          .eq('id', SETTINGS_ID);
-
-        if (updateError) throw updateError;
+        await saveBrandFieldDirect(field, publicUrl);
       }
 
       toast.success(`${label} atualizado com sucesso!`);
@@ -210,12 +234,7 @@ const ImageUploader = ({ label, description, currentUrl, bucket, path, field, ma
           }
         }
 
-        const { error } = await supabase
-          .from('site_settings')
-          .update({ [field]: null } as any)
-          .eq('id', SETTINGS_ID);
-
-        if (error) throw error;
+        await saveBrandFieldDirect(field, null);
       }
 
       toast.success(`${label} removido`);
