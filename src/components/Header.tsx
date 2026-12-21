@@ -13,10 +13,11 @@ const Header = () => {
     { name: 'Início', href: '/' },
     { name: 'Ranchos', href: '/ranchos' },
     { name: 'Represa', href: '/nivel-da-represa' },
-    { name: 'Calendário Lunar', href: '/calendario-lunar' },
+    { name: 'Lua', href: '/calendario-lunar' },
+    { name: 'Clima', href: '/previsao-do-tempo' },
     { name: 'Pacotes', href: '/pacotes' },
     { name: 'Blog', href: '/blog' },
-    ...(settings?.youtube_live_url ? [{ name: 'Transmissão', href: '/live' }] : []),
+    ...(settings?.youtube_live_url ? [{ name: 'Ao Vivo', href: '/live' }] : []),
   ];
 
   return (
@@ -44,7 +45,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => {
               const isActive = location.pathname === item.href;
               return (

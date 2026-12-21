@@ -5,10 +5,9 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import DamInfo from '@/components/DamInfo';
-import WeatherDashboard from '@/components/WeatherDashboard';
 import { useDamData } from '@/hooks/useDamData';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
-import { ChevronRight, Home, Droplets, Compass, BookOpen, Package, Moon } from 'lucide-react';
+import { ChevronRight, Home, Droplets, Compass, BookOpen, Moon, CloudSun } from 'lucide-react';
 
 const PAGE_URL = 'https://ranchoprado.com.br/nivel-da-represa';
 
@@ -145,9 +144,6 @@ const NivelRepresa = () => {
         {/* Monitoramento em tempo real da Represa */}
         <DamInfo isDedicatedPage />
 
-        {/* Previsão do Tempo */}
-        <WeatherDashboard />
-
         {/* FAQ + Links internos SEO */}
         <section className="bg-muted/30 border-t py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -188,13 +184,13 @@ const NivelRepresa = () => {
               </Link>
 
               <Link
-                to="/pacotes"
+                to="/previsao-do-tempo"
                 className="flex items-center gap-3 p-4 rounded-xl bg-card border hover:border-rio-blue transition-colors"
               >
-                <Package className="h-6 w-6 text-sunset-orange shrink-0" />
+                <CloudSun className="h-6 w-6 text-sky-600 shrink-0" />
                 <div>
-                  <div className="font-semibold text-foreground">Pacotes de Pescaria</div>
-                  <div className="text-xs text-muted-foreground">Barco, piloteiro e estrutura completa</div>
+                  <div className="font-semibold text-foreground">Previsão do Tempo</div>
+                  <div className="text-xs text-muted-foreground">Clima em Três Marias em tempo real</div>
                 </div>
               </Link>
 

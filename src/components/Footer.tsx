@@ -75,6 +75,14 @@ const Footer = () => {
               </li>
               <li>
                 <Link
+                  to="/previsao-do-tempo"
+                  className="text-gray-300 hover:text-sunset-orange transition-colors"
+                >
+                  Previsão do Tempo
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/pacotes"
                   className="text-gray-300 hover:text-sunset-orange transition-colors"
                 >

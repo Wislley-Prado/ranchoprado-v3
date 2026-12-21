@@ -24,6 +24,7 @@ const Ranchos = React.lazy(() => import("./pages/Ranchos"));
 const RanchoDetalhes = React.lazy(() => import("./pages/RanchoDetalhes"));
 const NivelRepresa = React.lazy(() => import("./pages/NivelRepresa"));
 const CalendarioLunar = React.lazy(() => import("./pages/CalendarioLunar"));
+const PrevisaoTempo = React.lazy(() => import("./pages/PrevisaoTempo"));
 const PackageVip = React.lazy(() => import("./pages/PackageVip"));
 const PackageLuxo = React.lazy(() => import("./pages/PackageLuxo"));
 const PackageDiamante = React.lazy(() => import("./pages/PackageDiamante"));
@@ -111,6 +112,9 @@ const App = () => {
                 <Route path="/represa" element={<Navigate to="/nivel-da-represa" replace />} />
                 <Route path="/calendario-lunar" element={<CalendarioLunar />} />
                 <Route path="/lua-de-hoje" element={<Navigate to="/calendario-lunar" replace />} />
+                <Route path="/previsao-do-tempo" element={<PrevisaoTempo />} />
+                <Route path="/clima" element={<Navigate to="/previsao-do-tempo" replace />} />
+                <Route path="/tempo" element={<Navigate to="/previsao-do-tempo" replace />} />
                 <Route path="/pacotes" element={<PackagesIndexDynamic />} />
                 <Route path="/pacote/:slug" element={<PacoteDetalhes />} />
                 <Route path="/pacotes-estaticos" element={<PackagesIndex />} />

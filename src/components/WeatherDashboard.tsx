@@ -1,6 +1,8 @@
 
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Cloud, 
@@ -8,7 +10,9 @@ import {
   Sun, 
   TrendingUp,
   Calendar,
-  Clock
+  Clock,
+  CloudSun,
+  ArrowRight
 } from 'lucide-react';
 import { useWeatherData } from '@/hooks/useWeatherData';
 import WeatherHeader from './weather/WeatherHeader';
@@ -18,7 +22,11 @@ import ForecastTab from './weather/ForecastTab';
 import TimelineTab from './weather/TimelineTab';
 import FishingTab from './weather/FishingTab';
 
-const WeatherDashboard = () => {
+interface WeatherDashboardProps {
+  isDedicatedPage?: boolean;
+}
+
+const WeatherDashboard = ({ isDedicatedPage = false }: WeatherDashboardProps) => {
   const { data: weatherData, isLoading, error } = useWeatherData();
 
   const getWeatherIcon = (iconCode: string) => {
@@ -172,6 +180,18 @@ const WeatherDashboard = () => {
             />
           </TabsContent>
         </Tabs>
+
+        {!isDedicatedPage && (
+          <div className="text-center mt-8">
+            <Button asChild size="lg" className="bg-sky-600 hover:bg-sky-700 text-white shadow-md">
+              <Link to="/previsao-do-tempo">
+                <CloudSun className="h-5 w-5 mr-2" />
+                Ver Página Completa de Previsão do Tempo
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
     </section>
   );
