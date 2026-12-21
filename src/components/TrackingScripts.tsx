@@ -88,21 +88,26 @@ const TrackingScripts = () => {
       document.body.appendChild(fbNoscript);
     }
 
-    // Google Analytics (GA4)
+    // Google Analytics (GA4) - evita duplicar se já carregado no index.html
     if (scripts.google_analytics) {
-      const gaScript = document.createElement('script');
-      gaScript.async = true;
-      gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${scripts.google_analytics}`;
-      document.head.appendChild(gaScript);
+      const alreadyLoaded = document.querySelector(
+        `script[src*="googletagmanager.com/gtag/js?id=${scripts.google_analytics}"]`
+      );
+      if (!alreadyLoaded) {
+        const gaScript = document.createElement('script');
+        gaScript.async = true;
+        gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${scripts.google_analytics}`;
+        document.head.appendChild(gaScript);
 
-      const gaConfigScript = document.createElement('script');
-      gaConfigScript.innerHTML = `
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', '${scripts.google_analytics}');
-      `;
-      document.head.appendChild(gaConfigScript);
+        const gaConfigScript = document.createElement('script');
+        gaConfigScript.innerHTML = `
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', '${scripts.google_analytics}');
+        `;
+        document.head.appendChild(gaConfigScript);
+      }
     }
 
     // Google Tag Manager
