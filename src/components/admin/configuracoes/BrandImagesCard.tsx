@@ -72,42 +72,87 @@ const ImageUploader = ({ label, description, currentUrl, bucket, path, field, ma
     try {
       const compressed = await compressImage(file, { maxWidth, maxHeight, quality: 0.9 });
       const contentType = getMimeType(compressed, ext);
-      const fileName = `${path}-${Date.now()}.${ext}`;
 
-      // Remover arquivo antigo se existir para evitar acumular lixo no storage
-      if (currentUrl) {
+      // 1. Tenta upload via endpoint autenticado (garante bucket público e evita erros de RLS no Storage)
+      const { data: sessionRes } = await supabase.auth.getSession();
+      const accessToken = sessionRes?.session?.access_token;
+
+      let uploadedViaApi = false;
+      if (accessToken) {
         try {
-          const urlWithoutParams = currentUrl.split('?')[0];
-          const oldFileName = urlWithoutParams.substring(urlWithoutParams.lastIndexOf('/') + 1);
-          if (oldFileName && !oldFileName.includes('placeholder')) {
-            await supabase.storage.from(bucket).remove([oldFileName]);
+          const formData = new FormData();
+          formData.append('action', 'upload');
+          formData.append('file', compressed);
+          formData.append('bucket', bucket);
+          formData.append('path', path);
+          formData.append('field', field);
+          formData.append('ext', ext);
+          formData.append('contentType', contentType);
+          if (currentUrl) formData.append('oldUrl', currentUrl);
+
+          const apiRes = await fetch('/api/upload-brand-image', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: formData,
+          });
+
+          const resContentType = apiRes.headers.get('content-type') || '';
+          if (resContentType.includes('application/json')) {
+            const apiBody = await apiRes.json();
+            if (!apiRes.ok) {
+              throw new Error(apiBody?.error || `Falha no servidor (${apiRes.status})`);
+            }
+            uploadedViaApi = true;
           }
-        } catch (err) {
-          console.warn('Erro ao remover arquivo antigo do storage:', err);
+        } catch (apiErr) {
+          // Se o endpoint existe e retornou erro real do Supabase/DB, propaga para exibir ao usuário
+          if (apiErr instanceof Error && !apiErr.message.includes('Failed to fetch')) {
+            throw apiErr;
+          }
         }
       }
 
-      const { error: uploadError } = await supabase.storage
-         .from(bucket)
-         .upload(fileName, compressed, { cacheControl: '3600', contentType, upsert: true });
+      // 2. Fallback direto no Supabase (ambiente local sem /api)
+      if (!uploadedViaApi) {
+        const fileName = `${path}-${Date.now()}.${ext}`;
 
-      if (uploadError) throw uploadError;
+        if (currentUrl) {
+          try {
+            const urlWithoutParams = currentUrl.split('?')[0];
+            const oldFileName = urlWithoutParams.substring(urlWithoutParams.lastIndexOf('/') + 1);
+            if (oldFileName && !oldFileName.includes('placeholder')) {
+              await supabase.storage.from(bucket).remove([oldFileName]);
+            }
+          } catch (err) {
+            console.warn('Erro ao remover arquivo antigo do storage:', err);
+          }
+        }
 
-      const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(fileName);
-      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+        const { error: uploadError } = await supabase.storage
+          .from(bucket)
+          .upload(fileName, compressed, { cacheControl: '3600', contentType });
 
-      const { error: updateError } = await supabase
-        .from('site_settings')
-        .update({ [field]: publicUrl } as any)
-        .eq('id', SETTINGS_ID);
+        if (uploadError) throw uploadError;
 
-      if (updateError) throw updateError;
+        const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(fileName);
+        const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+
+        const { error: updateError } = await supabase
+          .from('site_settings')
+          .update({ [field]: publicUrl } as any)
+          .eq('id', SETTINGS_ID);
+
+        if (updateError) throw updateError;
+      }
 
       toast.success(`${label} atualizado com sucesso!`);
       onUpdate();
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Erro ao fazer upload de ${label}:`, error);
-      toast.error(`Erro ao fazer upload de ${label}`);
+      const detail = error?.message ? `: ${error.message}` : '';
+      toast.error(`Erro ao fazer upload de ${label}${detail}`);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -117,29 +162,67 @@ const ImageUploader = ({ label, description, currentUrl, bucket, path, field, ma
   const handleRemove = async () => {
     setRemoving(true);
     try {
-      // Deletar arquivo físico do storage
-      if (currentUrl) {
+      const { data: sessionRes } = await supabase.auth.getSession();
+      const accessToken = sessionRes?.session?.access_token;
+
+      let removedViaApi = false;
+      if (accessToken) {
         try {
-          const urlWithoutParams = currentUrl.split('?')[0];
-          const oldFileName = urlWithoutParams.substring(urlWithoutParams.lastIndexOf('/') + 1);
-          if (oldFileName && !oldFileName.includes('placeholder')) {
-            await supabase.storage.from(bucket).remove([oldFileName]);
+          const formData = new FormData();
+          formData.append('action', 'remove');
+          formData.append('bucket', bucket);
+          formData.append('field', field);
+          if (currentUrl) formData.append('oldUrl', currentUrl);
+
+          const apiRes = await fetch('/api/upload-brand-image', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: formData,
+          });
+
+          const resContentType = apiRes.headers.get('content-type') || '';
+          if (resContentType.includes('application/json')) {
+            const apiBody = await apiRes.json();
+            if (!apiRes.ok) {
+              throw new Error(apiBody?.error || `Falha no servidor (${apiRes.status})`);
+            }
+            removedViaApi = true;
           }
-        } catch (err) {
-          console.warn('Erro ao remover arquivo do storage durante exclusão:', err);
+        } catch (apiErr) {
+          if (apiErr instanceof Error && !apiErr.message.includes('Failed to fetch')) {
+            throw apiErr;
+          }
         }
       }
 
-      const { error } = await supabase
-        .from('site_settings')
-        .update({ [field]: null } as any)
-        .eq('id', SETTINGS_ID);
+      if (!removedViaApi) {
+        if (currentUrl) {
+          try {
+            const urlWithoutParams = currentUrl.split('?')[0];
+            const oldFileName = urlWithoutParams.substring(urlWithoutParams.lastIndexOf('/') + 1);
+            if (oldFileName && !oldFileName.includes('placeholder')) {
+              await supabase.storage.from(bucket).remove([oldFileName]);
+            }
+          } catch (err) {
+            console.warn('Erro ao remover arquivo do storage durante exclusão:', err);
+          }
+        }
 
-      if (error) throw error;
+        const { error } = await supabase
+          .from('site_settings')
+          .update({ [field]: null } as any)
+          .eq('id', SETTINGS_ID);
+
+        if (error) throw error;
+      }
+
       toast.success(`${label} removido`);
       onUpdate();
-    } catch (error) {
-      toast.error(`Erro ao remover ${label}`);
+    } catch (error: any) {
+      const detail = error?.message ? `: ${error.message}` : '';
+      toast.error(`Erro ao remover ${label}${detail}`);
     } finally {
       setRemoving(false);
     }
