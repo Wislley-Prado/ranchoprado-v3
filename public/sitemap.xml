@@ -26,6 +26,16 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://ranchoprado.com.br/rancho/Rancho-Beira-Rio-5</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://ranchoprado.com.br/rancho/rancho-j-v-represa-de-tres-marias</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://ranchoprado.com.br/nivel-da-represa</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>

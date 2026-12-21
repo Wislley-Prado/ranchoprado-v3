@@ -38,40 +38,48 @@ export const DeleteRanchoDialog = ({
 }: DeleteRanchoDialogProps) => {
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleDelete = async () => {
+  const handleDelete = async (e: React.MouseEvent) => {
+    e.preventDefault();
     setIsDeleting(true);
     try {
-      // 1. Delete images from storage
+      // 1. Delete images from storage (only files belonging to current Supabase host)
       if (rancho.rancho_imagens && rancho.rancho_imagens.length > 0) {
-        const imagePaths = rancho.rancho_imagens.map((img) => {
-          const urlParts = img.url.split('/');
-          return `${urlParts[urlParts.length - 2]}/${urlParts[urlParts.length - 1]}`;
-        });
+        const imagePaths = rancho.rancho_imagens
+          .filter((img) => img.url && img.url.includes('/storage/v1/object/public/ranchos/'))
+          .map((img) => img.url.split('/storage/v1/object/public/ranchos/')[1]?.split('?')[0])
+          .filter((p): p is string => Boolean(p));
 
-        const { error: storageError } = await supabase.storage
-          .from('ranchos')
-          .remove(imagePaths);
+        if (imagePaths.length > 0) {
+          const { error: storageError } = await supabase.storage
+            .from('ranchos')
+            .remove(imagePaths);
 
-        if (storageError) {
-          console.error('Error deleting images from storage:', storageError);
+          if (storageError) {
+            console.error('Error deleting images from storage:', storageError);
+          }
         }
       }
 
-      // 2. Delete rancho (images records will be deleted by CASCADE)
-      const { error: deleteError } = await supabase
+      // 2. Delete rancho (child rows in rancho_imagens/rancho_analytics/faqs/avaliacoes cascade)
+      const { data: deletedRows, error: deleteError } = await supabase
         .from('ranchos')
         .delete()
-        .eq('id', rancho.id);
+        .eq('id', rancho.id)
+        .select('id');
 
       if (deleteError) throw deleteError;
+      if (!deletedRows || deletedRows.length === 0) {
+        throw new Error('Sem permissão para excluir este rancho. Faça login novamente como administrador.');
+      }
 
       invalidateCacheByPrefix('ranchos');
+      invalidateCacheByPrefix('rancho_');
       toast.success('Rancho excluído com sucesso!');
       onSuccess();
       onOpenChange(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting rancho:', error);
-      toast.error('Erro ao excluir rancho');
+      toast.error(error?.message ? `Erro ao excluir rancho: ${error.message}` : 'Erro ao excluir rancho');
     } finally {
       setIsDeleting(false);
     }
