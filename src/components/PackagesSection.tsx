@@ -1,11 +1,13 @@
 import React from 'react';
 import PackageCard from './PackageCard';
 import PackageFeatures from './PackageFeatures';
-import { usePacotes } from '@/hooks/useOptimizedData';
+import { usePacotes, useSiteSettings } from '@/hooks/useOptimizedData';
 import { Skeleton } from './ui/skeleton';
+import { SectionBannerDivider } from './SectionBannerDivider';
 
 const PackagesSection = () => {
   const { data: pacotesData, isLoading } = usePacotes(true);
+  const { data: settings } = useSiteSettings();
 
   // Transform data to expected format
   const packages = React.useMemo(() => {
@@ -29,18 +31,16 @@ const PackagesSection = () => {
   }, [pacotesData]);
 
   return (
-    <section id="pacotes" className="py-20 bg-sand-beige">
+    <section id="pacotes" className="pb-20 bg-sand-beige">
+      {/* Banner full-width separando a seção (editável no Admin) */}
+      <SectionBannerDivider
+        title="Pacotes de Pesca"
+        subtitle="Escolha o pacote perfeito para sua experiência no Rio São Francisco. Todos incluem equipamentos de qualidade e guias especializados."
+        imageUrl={settings?.banner_pacotes_url}
+        fadeFromClass="from-sand-beige via-sand-beige/75"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-14">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-            Pacotes de Pesca
-          </h2>
-          <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
-            Escolha o pacote perfeito para sua experiência no Rio São Francisco. 
-            Todos incluem equipamentos de qualidade e guias especializados.
-          </p>
-        </div>
 
         {/* Packages Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">

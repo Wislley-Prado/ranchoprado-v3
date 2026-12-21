@@ -389,8 +389,8 @@ export const BrandImagesCard = ({
         />
 
         <ImageUploader
-          label="Foto de Capa - Página de Blog"
-          description="Foto paisagem limpa (sem texto na imagem, 1920x600px) exibida em tela cheia com degradê no topo de /blog. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
+          label="Banner Separador da Home — Blog"
+          description="Foto paisagem limpa (sem texto, 1920x600px) que separa a seção de Blog na página inicial. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
           currentUrl={bannerBlogUrl}
           bucket="configuracoes"
           path="banner-blog"
@@ -402,8 +402,8 @@ export const BrandImagesCard = ({
         />
 
         <ImageUploader
-          label="Foto de Capa - Página de Ranchos"
-          description="Foto paisagem limpa (sem texto na imagem, 1920x600px) exibida em tela cheia com degradê no topo de /ranchos. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
+          label="Banner Separador da Home — Ranchos"
+          description="Foto paisagem limpa (sem texto, 1920x600px) que separa a seção de Ranchos na página inicial. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
           currentUrl={bannerRanchosUrl}
           bucket="configuracoes"
           path="banner-ranchos"
@@ -415,8 +415,8 @@ export const BrandImagesCard = ({
         />
 
         <ImageUploader
-          label="Foto de Capa - Página de Pacotes"
-          description="Foto paisagem limpa (sem texto na imagem, 1920x600px) exibida em tela cheia com degradê no topo de /pacotes. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
+          label="Banner Separador da Home — Pacotes"
+          description="Foto paisagem limpa (sem texto, 1920x600px) que separa a seção de Pacotes na página inicial. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
           currentUrl={bannerPacotesUrl}
           bucket="configuracoes"
           path="banner-pacotes"

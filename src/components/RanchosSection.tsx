@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import RanchCard from './RanchCard';
 import { Button } from './ui/button';
 import { MapPin, Star, Loader2, ArrowRight } from 'lucide-react';
-import { useRanchos } from '@/hooks/useOptimizedData';
+import { useRanchos, useSiteSettings } from '@/hooks/useOptimizedData';
+import { SectionBannerDivider } from './SectionBannerDivider';
 
 const RanchosSection = () => {
   const { data: ranchosData, isLoading } = useRanchos(true);
+  const { data: settings } = useSiteSettings();
 
   // Transform data to expected format
   const ranchos = React.useMemo(() => {
@@ -38,18 +40,16 @@ const RanchosSection = () => {
   }, [ranchosData]);
 
   return (
-    <section id="ranchos" className="py-20 bg-gray-50">
+    <section id="ranchos" className="pb-20 bg-gray-50">
+      {/* Banner full-width separando a seção (editável no Admin) */}
+      <SectionBannerDivider
+        title="Ranchos para Aluguel"
+        subtitle="Escolha o rancho perfeito para sua estadia no Rio São Francisco. Todos com localização privilegiada e estrutura completa para pescarias."
+        imageUrl={settings?.banner_ranchos_url}
+        fadeFromClass="from-gray-50 via-gray-50/75"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-14">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-            Ranchos para Aluguel
-          </h2>
-          <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
-            Escolha o rancho perfeito para sua estadia no Rio São Francisco. 
-            Todos com localização privilegiada e estrutura completa para pescarias.
-          </p>
-        </div>
 
         {/* Ranchos Grid */}
         {isLoading ? (

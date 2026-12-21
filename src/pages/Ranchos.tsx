@@ -154,12 +154,10 @@ const Ranchos = () => {
       <Header />
 
       <main className="flex-1">
-        {/* Hero cinematográfico em tela cheia com degradê suave */}
         <PageHeroBanner
           title="Ranchos para Aluguel"
           subtitle="Escolha o rancho perfeito para sua estadia no Rio São Francisco. Todos com localização privilegiada e estrutura completa para pescarias."
           breadcrumbLabel="Ranchos"
-          imageUrl={settings?.banner_ranchos_url}
         />
 
         {/* Filtros */}

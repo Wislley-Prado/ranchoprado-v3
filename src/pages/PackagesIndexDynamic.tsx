@@ -79,12 +79,10 @@ const PackagesIndexDynamic = () => {
     <div className="min-h-screen bg-background">
       <Header />
       
-      {/* Hero cinematográfico em tela cheia com degradê suave */}
       <PageHeroBanner
         title="Pacotes de Pescaria"
         subtitle="Escolha o pacote perfeito para sua aventura no Rio São Francisco com barco, piloteiro e estrutura completa."
         breadcrumbLabel="Pacotes"
-        imageUrl={settings?.banner_pacotes_url}
       />
 
       {/* Pacotes Section */}

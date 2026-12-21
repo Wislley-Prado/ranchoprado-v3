@@ -134,12 +134,10 @@ const Blog = () => {
       <Header />
       
       <main className="flex-1 bg-gradient-to-br from-background to-muted/20">
-        {/* Hero cinematográfico em tela cheia com degradê suave */}
         <PageHeroBanner
           title="Blog Rancho Prado"
           subtitle="Dicas, novidades e informações sobre pesca no Rio São Francisco e na Represa de Três Marias."
           breadcrumbLabel="Blog"
-          imageUrl={settings?.banner_blog_url}
         />
 
         {/* Filters Section */}
