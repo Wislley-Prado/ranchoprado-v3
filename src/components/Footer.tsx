@@ -67,6 +67,14 @@ const Footer = () => {
               </li>
               <li>
                 <Link
+                  to="/calendario-lunar"
+                  className="text-gray-300 hover:text-sunset-orange transition-colors"
+                >
+                  Calendário Lunar
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/pacotes"
                   className="text-gray-300 hover:text-sunset-orange transition-colors"
                 >

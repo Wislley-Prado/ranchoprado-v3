@@ -5,11 +5,10 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import DamInfo from '@/components/DamInfo';
-import LunarCalendar from '@/components/LunarCalendar';
 import WeatherDashboard from '@/components/WeatherDashboard';
 import { useDamData } from '@/hooks/useDamData';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
-import { ChevronRight, Home, Droplets, Compass, BookOpen, Package } from 'lucide-react';
+import { ChevronRight, Home, Droplets, Compass, BookOpen, Package, Moon } from 'lucide-react';
 
 const PAGE_URL = 'https://ranchoprado.com.br/nivel-da-represa';
 
@@ -146,8 +145,7 @@ const NivelRepresa = () => {
         {/* Monitoramento em tempo real da Represa */}
         <DamInfo isDedicatedPage />
 
-        {/* Calendário Lunar + Previsão do Tempo para Pesca */}
-        <LunarCalendar />
+        {/* Previsão do Tempo */}
         <WeatherDashboard />
 
         {/* FAQ + Links internos SEO */}
@@ -166,7 +164,18 @@ const NivelRepresa = () => {
               ))}
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Link
+                to="/calendario-lunar"
+                className="flex items-center gap-3 p-4 rounded-xl bg-card border hover:border-rio-blue transition-colors"
+              >
+                <Moon className="h-6 w-6 text-indigo-600 shrink-0" />
+                <div>
+                  <div className="font-semibold text-foreground">Calendário Lunar</div>
+                  <div className="text-xs text-muted-foreground">Lua de hoje e melhores horários</div>
+                </div>
+              </Link>
+
               <Link
                 to="/ranchos"
                 className="flex items-center gap-3 p-4 rounded-xl bg-card border hover:border-rio-blue transition-colors"

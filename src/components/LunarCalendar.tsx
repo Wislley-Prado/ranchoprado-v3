@@ -1,11 +1,17 @@
 
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Moon, Sun, Star } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Moon, Sun, Star, ArrowRight } from 'lucide-react';
 import { useLunarData } from '@/hooks/useLunarData';
 
-const LunarCalendar = () => {
+interface LunarCalendarProps {
+  isDedicatedPage?: boolean;
+}
+
+const LunarCalendar = ({ isDedicatedPage = false }: LunarCalendarProps) => {
   const { data: lunarData, isLoading, error } = useLunarData();
 
   if (isLoading) {
@@ -234,6 +240,18 @@ const LunarCalendar = () => {
             </CardContent>
           </Card>
           </div>
+
+          {!isDedicatedPage && (
+            <div className="text-center pt-2">
+              <Button asChild size="lg" className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">
+                <Link to="/calendario-lunar">
+                  <Moon className="h-5 w-5 mr-2" />
+                  Ver Página Completa do Calendário Lunar
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </section>

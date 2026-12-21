@@ -12,7 +12,8 @@ const Header = () => {
   const navItems = [
     { name: 'Início', href: '/' },
     { name: 'Ranchos', href: '/ranchos' },
-    { name: 'Nível da Represa', href: '/nivel-da-represa' },
+    { name: 'Represa', href: '/nivel-da-represa' },
+    { name: 'Calendário Lunar', href: '/calendario-lunar' },
     { name: 'Pacotes', href: '/pacotes' },
     { name: 'Blog', href: '/blog' },
     ...(settings?.youtube_live_url ? [{ name: 'Transmissão', href: '/live' }] : []),
