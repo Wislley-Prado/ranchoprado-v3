@@ -710,7 +710,23 @@ export const useSiteSettings = () => {
           .maybeSingle();
 
         if (error) throw error;
-        return data as unknown as SiteSettings | null;
+        const result = (data as unknown as Record<string, any> | null) ?? {};
+
+        // Se a view pública ainda não expõe colunas de imagem (ex: banco clonado antes das migrations), busca fallback
+        const missingBrandingCols = !('logo_url' in result) || !('favicon_url' in result);
+        if (missingBrandingCols) {
+          try {
+            const res = await fetch('/api/site-branding');
+            if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+              const branding = await res.json();
+              Object.assign(result, branding);
+            }
+          } catch {
+            // Fallback silencioso
+          }
+        }
+
+        return (Object.keys(result).length > 0 ? result : null) as unknown as SiteSettings | null;
       }
     ),
     {
@@ -718,7 +734,7 @@ export const useSiteSettings = () => {
       cacheTime: TTL.STATIC,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       retry: 1,
     }
   );

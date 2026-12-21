@@ -33,25 +33,45 @@ interface ImageUploaderProps {
   previewSize?: string;
 }
 
+const getMimeType = (file: File, ext: string): string => {
+  if (file.type) return file.type;
+  switch (ext.toLowerCase()) {
+    case 'ico':
+      return 'image/x-icon';
+    case 'svg':
+      return 'image/svg+xml';
+    case 'webp':
+      return 'image/webp';
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg';
+    default:
+      return 'image/png';
+  }
+};
+
 const ImageUploader = ({ label, description, currentUrl, bucket, path, field, maxWidth, maxHeight, onUpdate, previewSize = 'w-16 h-16' }: ImageUploaderProps) => {
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+    const isValidImage = file.type.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'svg', 'ico'].includes(ext);
+    if (!isValidImage) {
       toast.error('Selecione uma imagem válida');
       return;
     }
 
     setUploading(true);
+    setPreviewError(false);
     try {
       const compressed = await compressImage(file, { maxWidth, maxHeight, quality: 0.9 });
-      
-      const ext = file.name.split('.').pop() || 'png';
+      const contentType = getMimeType(compressed, ext);
       const fileName = `${path}-${Date.now()}.${ext}`;
 
       // Remover arquivo antigo se existir para evitar acumular lixo no storage
@@ -69,7 +89,7 @@ const ImageUploader = ({ label, description, currentUrl, bucket, path, field, ma
 
       const { error: uploadError } = await supabase.storage
          .from(bucket)
-         .upload(fileName, compressed, { cacheControl: '3600' });
+         .upload(fileName, compressed, { cacheControl: '3600', contentType, upsert: true });
 
       if (uploadError) throw uploadError;
 
@@ -133,21 +153,31 @@ const ImageUploader = ({ label, description, currentUrl, bucket, path, field, ma
       </div>
 
       {currentUrl && (
-        <div className="flex items-center gap-3">
-          <img
-            src={currentUrl}
-            alt={`Preview ${label}`}
-            className={`${previewSize} rounded border object-contain bg-background`}
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleRemove}
-            disabled={removing}
-            className="text-destructive hover:text-destructive"
-          >
-            {removing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-          </Button>
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-3">
+            <img
+              key={currentUrl}
+              src={currentUrl}
+              alt={`Preview ${label}`}
+              onLoad={() => setPreviewError(false)}
+              onError={() => setPreviewError(true)}
+              className={`${previewSize} rounded border object-contain bg-background`}
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleRemove}
+              disabled={removing}
+              className="text-destructive hover:text-destructive"
+            >
+              {removing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+            </Button>
+          </div>
+          {previewError && (
+            <p className="text-xs text-destructive">
+              A imagem foi salva, mas o navegador não conseguiu carregá-la. Verifique se o bucket &quot;{bucket}&quot; está marcado como público no Supabase Storage.
+            </p>
+          )}
         </div>
       )}
 

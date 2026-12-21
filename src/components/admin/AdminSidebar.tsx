@@ -19,6 +19,7 @@ import {
   Video
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
@@ -43,6 +44,8 @@ const navigation = [
 export const AdminSidebar = () => {
   const location = useLocation();
   const { signOut } = useAuth();
+  const { data: settings } = useSiteSettings();
+  const logoSrc = (settings as any)?.logo_url || '/logo-rancho-prado.png';
 
   return (
     <aside className="w-64 border-r bg-card flex flex-col">
@@ -50,8 +53,11 @@ export const AdminSidebar = () => {
       <div className="p-6 border-b">
         <Link to="/admin" className="flex items-center gap-3">
           <img
-            src="/logo-rancho-prado.png"
+            src={logoSrc}
             alt="Rancho Prado"
+            onError={(e) => {
+              e.currentTarget.src = '/logo-rancho-prado.png';
+            }}
             className="w-10 h-10 object-contain drop-shadow"
           />
           <div>

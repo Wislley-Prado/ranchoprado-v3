@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,6 +26,8 @@ const AdminLogin = () => {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { signIn, signUp, user, isAdmin, loading } = useAuth();
+  const { data: settings } = useSiteSettings();
+  const logoSrc = (settings as any)?.logo_url || '/logo-rancho-prado.png';
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -99,8 +102,11 @@ const AdminLogin = () => {
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
             <img
-              src="/logo-rancho-prado.png"
+              src={logoSrc}
               alt="Rancho Prado"
+              onError={(e) => {
+                e.currentTarget.src = '/logo-rancho-prado.png';
+              }}
               className="w-20 h-20 object-contain drop-shadow-md hover:scale-105 transition-transform"
             />
           </div>

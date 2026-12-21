@@ -146,11 +146,14 @@ const Configuracoes = () => {
   const handleSettingsUpdate = async () => {
     // Limpar cache local (localStorage e memória)
     invalidateCacheByPrefix('site_settings');
-    
-    // Invalida no React Query para forçar recarregamento em todo o app
+
+    // Remove e força recarregamento imediato no React Query em todo o app
+    queryClient.removeQueries(['site-settings']);
     queryClient.invalidateQueries(['site-settings']);
     queryClient.invalidateQueries(['site-settings-favicon']);
-    
+    queryClient.invalidateQueries(['site-settings-og']);
+    await queryClient.refetchQueries(['site-settings-favicon']);
+
     // Atualizar o estado local
     await fetchSettings();
   };
