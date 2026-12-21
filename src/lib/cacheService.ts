@@ -13,8 +13,8 @@ export const TTL = {
   DYNAMIC: 60 * 1000,
   // Configurações do site - 1 minuto (para logo, favicon e banners atualizarem rápido)
   SETTINGS: 60 * 1000,
-  // Listas principais - 15 minutos
-  LISTS: 15 * 60 * 1000,
+  // Listas principais - 2 minutos (atualiza rápido após edições/novos ranchos)
+  LISTS: 2 * 60 * 1000,
   // Estatísticas admin - 1 hora (economia máxima)
   ADMIN_STATS: 60 * 60 * 1000,
 } as const;
@@ -33,7 +33,7 @@ interface CacheStats {
 }
 
 // Storage key prefix
-const CACHE_PREFIX = 'prado_cache_';
+const CACHE_PREFIX = 'prado_cache_v2_';
 const STATS_KEY = 'prado_cache_stats';
 
 // In-memory cache for faster access
