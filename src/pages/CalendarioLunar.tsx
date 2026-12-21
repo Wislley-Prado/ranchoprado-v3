@@ -6,9 +6,10 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import LunarCalendar from '@/components/LunarCalendar';
 import { AnunciosSection } from '@/components/AnunciosSection';
+import { PageHeroBanner } from '@/components/PageHeroBanner';
 import { useLunarData } from '@/hooks/useLunarData';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
-import { ChevronRight, Home, Moon, Droplets, Compass, BookOpen, Package } from 'lucide-react';
+import { Droplets, Compass, BookOpen, Package } from 'lucide-react';
 
 const PAGE_URL = 'https://ranchoprado.com.br/calendario-lunar';
 
@@ -123,30 +124,12 @@ const CalendarioLunar = () => {
       <Header />
 
       <main className="flex-1">
-        {/* Hero SEO */}
-        <section className="relative bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 py-16 text-white overflow-hidden">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/80 mb-4">
-              <Link to="/" className="hover:text-white flex items-center gap-1">
-                <Home className="h-3.5 w-3.5" />
-                Início
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5" />
-              <span className="text-white font-medium">Calendário Lunar</span>
-            </nav>
-
-            <div className="flex items-center gap-3 mb-3">
-              <Moon className="h-8 w-8 text-yellow-200 shrink-0" />
-              <h1 className="text-3xl md:text-5xl font-bold drop-shadow-md">
-                Lua de Hoje e Calendário Lunar para Pesca
-              </h1>
-            </div>
-            <p className="text-lg md:text-xl text-white/95 max-w-3xl drop-shadow-md">
-              {todayFormatted} — Acompanhe a fase da lua atual, iluminação, próximas viradas lunares e
-              os melhores horários para pescar no Rio São Francisco em Três Marias/MG.
-            </p>
-          </div>
-        </section>
+        {/* Hero cinematográfico em tela cheia com degradê suave */}
+        <PageHeroBanner
+          title="Lua de Hoje e Calendário Lunar"
+          subtitle={`${todayFormatted} — Acompanhe a fase da lua atual, iluminação, próximas viradas lunares e os melhores horários para pescar no Rio São Francisco.`}
+          breadcrumbLabel="Calendário Lunar"
+        />
 
         {/* Calendário Lunar em Tempo Real */}
         <LunarCalendar isDedicatedPage />

@@ -9,11 +9,12 @@ import BlogCard from '@/components/BlogCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, ChevronLeft, ChevronRight, Home, Compass, Droplets, Package } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Compass, Droplets, Package } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { AnunciosSection } from '@/components/AnunciosSection';
+import { PageHeroBanner } from '@/components/PageHeroBanner';
 
 const POSTS_PER_PAGE = 9;
 const BLOG_PAGE_URL = 'https://ranchoprado.com.br/blog';
@@ -133,36 +134,13 @@ const Blog = () => {
       <Header />
       
       <main className="flex-1 bg-gradient-to-br from-background to-muted/20">
-        {/* Hero Section */}
-        <section className="bg-gradient-to-r from-rio-blue to-water-green py-12 text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/80 mb-4">
-              <Link to="/" className="hover:text-white flex items-center gap-1">
-                <Home className="h-3.5 w-3.5" />
-                Início
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5" />
-              <span className="text-white font-medium">Blog</span>
-            </nav>
-            <h1 className="text-3xl md:text-5xl font-bold mb-3 drop-shadow-sm">Blog Rancho Prado</h1>
-            <p className="text-base md:text-xl text-white/95 max-w-2xl">
-              Dicas, novidades e informações sobre pesca no Rio São Francisco
-            </p>
-          </div>
-        </section>
-
-        {/* Banner do Blog limpo (sem texto sobreposto nem cortes) */}
-        {settings?.banner_blog_url && (
-          <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-            <div className="rounded-2xl overflow-hidden shadow-xl border border-border bg-card">
-              <img
-                src={settings.banner_blog_url}
-                alt="Banner Blog Rancho Prado"
-                className="w-full h-auto block"
-              />
-            </div>
-          </section>
-        )}
+        {/* Hero cinematográfico em tela cheia com degradê suave */}
+        <PageHeroBanner
+          title="Blog Rancho Prado"
+          subtitle="Dicas, novidades e informações sobre pesca no Rio São Francisco e na Represa de Três Marias."
+          breadcrumbLabel="Blog"
+          imageUrl={settings?.banner_blog_url}
+        />
 
         {/* Filters Section */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

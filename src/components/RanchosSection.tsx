@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import RanchCard from './RanchCard';
 import { Button } from './ui/button';
 import { MapPin, Star, Loader2, ArrowRight } from 'lucide-react';
-import { useRanchos, useSiteSettings } from '@/hooks/useOptimizedData';
+import { useRanchos } from '@/hooks/useOptimizedData';
 
 const RanchosSection = () => {
   const { data: ranchosData, isLoading } = useRanchos(true);
-  const { data: settings } = useSiteSettings();
 
   // Transform data to expected format
   const ranchos = React.useMemo(() => {
@@ -42,26 +41,14 @@ const RanchosSection = () => {
     <section id="ranchos" className="py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="mb-14">
-          {settings?.banner_ranchos_url && (
-            <div className="max-w-5xl mx-auto mb-8 rounded-2xl overflow-hidden shadow-xl border border-gray-200/80 bg-white">
-              <img
-                src={settings.banner_ranchos_url}
-                alt="Ranchos para Aluguel - Rancho Prado"
-                loading="lazy"
-                className="w-full h-auto block"
-              />
-            </div>
-          )}
-          <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-              Ranchos para Aluguel
-            </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
-              Escolha o rancho perfeito para sua estadia no Rio São Francisco. 
-              Todos com localização privilegiada e estrutura completa para pescarias.
-            </p>
-          </div>
+        <div className="text-center mb-14">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+            Ranchos para Aluguel
+          </h2>
+          <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+            Escolha o rancho perfeito para sua estadia no Rio São Francisco. 
+            Todos com localização privilegiada e estrutura completa para pescarias.
+          </p>
         </div>
 
         {/* Ranchos Grid */}

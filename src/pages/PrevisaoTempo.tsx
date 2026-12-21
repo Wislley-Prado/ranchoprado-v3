@@ -6,9 +6,10 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import WeatherDashboard from '@/components/WeatherDashboard';
 import { AnunciosSection } from '@/components/AnunciosSection';
+import { PageHeroBanner } from '@/components/PageHeroBanner';
 import { useWeatherData } from '@/hooks/useWeatherData';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
-import { ChevronRight, Home, CloudSun, Droplets, Moon, Compass, BookOpen } from 'lucide-react';
+import { Droplets, Moon, Compass, BookOpen } from 'lucide-react';
 
 const PAGE_URL = 'https://ranchoprado.com.br/previsao-do-tempo';
 
@@ -125,30 +126,12 @@ const PrevisaoTempo = () => {
       <Header />
 
       <main className="flex-1">
-        {/* Hero SEO */}
-        <section className="relative bg-gradient-to-r from-sky-700 via-rio-blue to-water-green py-16 text-white overflow-hidden">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/80 mb-4">
-              <Link to="/" className="hover:text-white flex items-center gap-1">
-                <Home className="h-3.5 w-3.5" />
-                Início
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5" />
-              <span className="text-white font-medium">Previsão do Tempo</span>
-            </nav>
-
-            <div className="flex items-center gap-3 mb-3">
-              <CloudSun className="h-8 w-8 text-yellow-200 shrink-0" />
-              <h1 className="text-3xl md:text-5xl font-bold drop-shadow-md">
-                Condições Meteorológicas em Três Marias/MG
-              </h1>
-            </div>
-            <p className="text-lg md:text-xl text-white/95 max-w-3xl drop-shadow-md">
-              {todayFormatted} — Dados em tempo real para Três Marias/MG e Rio São Francisco.
-              Planeje sua pescaria com temperatura, vento, pressão atmosférica e previsão de 7 dias.
-            </p>
-          </div>
-        </section>
+        {/* Hero cinematográfico em tela cheia com degradê suave */}
+        <PageHeroBanner
+          title="Condições Meteorológicas em Três Marias"
+          subtitle={`${todayFormatted} — Dados em tempo real para Três Marias/MG e Rio São Francisco. Planeje sua pescaria com temperatura, vento, pressão atmosférica e previsão de 7 dias.`}
+          breadcrumbLabel="Previsão do Tempo"
+        />
 
         {/* Painel Meteorológico em Tempo Real */}
         <WeatherDashboard isDedicatedPage />

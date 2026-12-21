@@ -389,8 +389,8 @@ export const BrandImagesCard = ({
         />
 
         <ImageUploader
-          label="Banner do Cabeçalho - Blog"
-          description="Imagem exibida no topo da página de Blog (recomendado: 1920x400px)"
+          label="Foto de Capa - Página de Blog"
+          description="Foto paisagem limpa (sem texto na imagem, 1920x600px) exibida em tela cheia com degradê no topo de /blog. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
           currentUrl={bannerBlogUrl}
           bucket="configuracoes"
           path="banner-blog"
@@ -402,8 +402,8 @@ export const BrandImagesCard = ({
         />
 
         <ImageUploader
-          label="Banner do Cabeçalho - Ranchos"
-          description="Imagem exibida no topo da seção de Ranchos (recomendado: 1920x400px)"
+          label="Foto de Capa - Página de Ranchos"
+          description="Foto paisagem limpa (sem texto na imagem, 1920x600px) exibida em tela cheia com degradê no topo de /ranchos. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
           currentUrl={bannerRanchosUrl}
           bucket="configuracoes"
           path="banner-ranchos"
@@ -415,8 +415,8 @@ export const BrandImagesCard = ({
         />
 
         <ImageUploader
-          label="Banner do Cabeçalho - Pacotes"
-          description="Imagem exibida no topo da página de Pacotes (recomendado: 1920x400px)"
+          label="Foto de Capa - Página de Pacotes"
+          description="Foto paisagem limpa (sem texto na imagem, 1920x600px) exibida em tela cheia com degradê no topo de /pacotes. Se ficar vazio, usa a foto padrão do pôr do sol no rio."
           currentUrl={bannerPacotesUrl}
           bucket="configuracoes"
           path="banner-pacotes"

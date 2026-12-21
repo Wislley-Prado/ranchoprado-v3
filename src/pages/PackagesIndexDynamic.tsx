@@ -10,6 +10,7 @@ import Footer from '@/components/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { AnunciosSection } from '@/components/AnunciosSection';
+import { PageHeroBanner } from '@/components/PageHeroBanner';
 
 interface Pacote {
   id: string;
@@ -78,30 +79,13 @@ const PackagesIndexDynamic = () => {
     <div className="min-h-screen bg-background">
       <Header />
       
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-rio-blue to-water-green py-14 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-3xl md:text-5xl font-bold mb-4 drop-shadow-sm">
-            Pacotes de Pescaria Personalizados
-          </h1>
-          <p className="text-lg md:text-2xl max-w-3xl mx-auto text-white/95">
-            Escolha o pacote perfeito para sua aventura no Rio São Francisco
-          </p>
-        </div>
-      </section>
-
-      {/* Banner de Pacotes limpo (sem texto sobreposto nem cortes) */}
-      {settings?.banner_pacotes_url && (
-        <section className="max-w-5xl mx-auto px-4 pt-8">
-          <div className="rounded-2xl overflow-hidden shadow-xl border border-border bg-card">
-            <img
-              src={settings.banner_pacotes_url}
-              alt="Banner Pacotes de Pesca Rancho Prado"
-              className="w-full h-auto block"
-            />
-          </div>
-        </section>
-      )}
+      {/* Hero cinematográfico em tela cheia com degradê suave */}
+      <PageHeroBanner
+        title="Pacotes de Pescaria"
+        subtitle="Escolha o pacote perfeito para sua aventura no Rio São Francisco com barco, piloteiro e estrutura completa."
+        breadcrumbLabel="Pacotes"
+        imageUrl={settings?.banner_pacotes_url}
+      />
 
       {/* Pacotes Section */}
       <section className="py-16">

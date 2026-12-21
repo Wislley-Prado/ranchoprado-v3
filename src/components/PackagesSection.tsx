@@ -1,12 +1,11 @@
 import React from 'react';
 import PackageCard from './PackageCard';
 import PackageFeatures from './PackageFeatures';
-import { usePacotes, useSiteSettings } from '@/hooks/useOptimizedData';
+import { usePacotes } from '@/hooks/useOptimizedData';
 import { Skeleton } from './ui/skeleton';
 
 const PackagesSection = () => {
   const { data: pacotesData, isLoading } = usePacotes(true);
-  const { data: settings } = useSiteSettings();
 
   // Transform data to expected format
   const packages = React.useMemo(() => {
@@ -33,26 +32,14 @@ const PackagesSection = () => {
     <section id="pacotes" className="py-20 bg-sand-beige">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="mb-14">
-          {settings?.banner_pacotes_url && (
-            <div className="max-w-5xl mx-auto mb-8 rounded-2xl overflow-hidden shadow-xl border border-black/10 bg-white">
-              <img
-                src={settings.banner_pacotes_url}
-                alt="Pacotes de Pesca - Rancho Prado"
-                loading="lazy"
-                className="w-full h-auto block"
-              />
-            </div>
-          )}
-          <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-              Pacotes de Pesca
-            </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
-              Escolha o pacote perfeito para sua experiência no Rio São Francisco. 
-              Todos incluem equipamentos de qualidade e guias especializados.
-            </p>
-          </div>
+        <div className="text-center mb-14">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+            Pacotes de Pesca
+          </h2>
+          <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+            Escolha o pacote perfeito para sua experiência no Rio São Francisco. 
+            Todos incluem equipamentos de qualidade e guias especializados.
+          </p>
         </div>
 
         {/* Packages Grid */}

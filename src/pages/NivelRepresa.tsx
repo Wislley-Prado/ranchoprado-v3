@@ -6,9 +6,10 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import DamInfo from '@/components/DamInfo';
 import { AnunciosSection } from '@/components/AnunciosSection';
+import { PageHeroBanner } from '@/components/PageHeroBanner';
 import { useDamData } from '@/hooks/useDamData';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
-import { ChevronRight, Home, Droplets, Compass, BookOpen, Moon, CloudSun } from 'lucide-react';
+import { Compass, BookOpen, Moon, CloudSun } from 'lucide-react';
 
 const PAGE_URL = 'https://ranchoprado.com.br/nivel-da-represa';
 
@@ -117,30 +118,12 @@ const NivelRepresa = () => {
       <Header />
 
       <main className="flex-1">
-        {/* Hero SEO */}
-        <section className="relative bg-gradient-to-r from-rio-blue to-water-green py-16 text-white overflow-hidden">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/80 mb-4">
-              <Link to="/" className="hover:text-white flex items-center gap-1">
-                <Home className="h-3.5 w-3.5" />
-                Início
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5" />
-              <span className="text-white font-medium">Nível da Represa</span>
-            </nav>
-
-            <div className="flex items-center gap-3 mb-3">
-              <Droplets className="h-8 w-8 text-sand-beige shrink-0" />
-              <h1 className="text-3xl md:text-5xl font-bold drop-shadow-md">
-                Nível da Represa de Três Marias Hoje
-              </h1>
-            </div>
-            <p className="text-lg md:text-xl text-white/95 max-w-3xl drop-shadow-md">
-              Monitoramento atualizado do reservatório da UHE Três Marias no Rio São Francisco:
-              volume útil, cota atual, afluência, defluência, histórico diário, clima e fases da lua.
-            </p>
-          </div>
-        </section>
+        {/* Hero cinematográfico em tela cheia com degradê suave */}
+        <PageHeroBanner
+          title="Nível da Represa de Três Marias"
+          subtitle="Monitoramento atualizado do reservatório da UHE Três Marias no Rio São Francisco: volume útil, cota atual, afluência, defluência e histórico diário."
+          breadcrumbLabel="Nível da Represa"
+        />
 
         {/* Monitoramento em tempo real da Represa */}
         <DamInfo isDedicatedPage />
