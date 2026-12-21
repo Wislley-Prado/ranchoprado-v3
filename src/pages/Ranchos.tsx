@@ -154,21 +154,8 @@ const Ranchos = () => {
 
       <main className="flex-1">
         {/* Hero */}
-        <section
-          className={`relative bg-cover bg-center py-20 text-white overflow-hidden ${
-            settings?.banner_ranchos_url ? 'bg-rio-blue' : 'bg-gradient-to-r from-rio-blue to-water-green'
-          }`}
-          style={
-            settings?.banner_ranchos_url
-              ? { backgroundImage: `url("${settings.banner_ranchos_url}")` }
-              : undefined
-          }
-        >
-          {settings?.banner_ranchos_url && (
-            <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" />
-          )}
-
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="bg-gradient-to-r from-rio-blue to-water-green py-12 text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/80 mb-4">
               <Link to="/" className="hover:text-white flex items-center gap-1">
                 <Home className="h-3.5 w-3.5" />
@@ -178,15 +165,28 @@ const Ranchos = () => {
               <span className="text-white font-medium">Ranchos</span>
             </nav>
 
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">
+            <h1 className="text-3xl md:text-5xl font-bold mb-3 drop-shadow-sm">
               Ranchos para Aluguel em Três Marias
             </h1>
-            <p className="text-lg md:text-xl text-white/95 max-w-3xl drop-shadow-md">
+            <p className="text-base md:text-xl text-white/95 max-w-3xl">
               Escolha o rancho ideal às margens do Rio São Francisco e da Represa de Três Marias/MG.
               Conforto, acesso ao rio e estrutura completa para pescadores e famílias.
             </p>
           </div>
         </section>
+
+        {/* Banner de Destaque limpo (sem texto sobreposto nem cortes) */}
+        {settings?.banner_ranchos_url && (
+          <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+            <div className="rounded-2xl overflow-hidden shadow-xl border border-border bg-card">
+              <img
+                src={settings.banner_ranchos_url}
+                alt="Banner Ranchos para Aluguel em Três Marias"
+                className="w-full h-auto block"
+              />
+            </div>
+          </section>
+        )}
 
         {/* Filtros */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">

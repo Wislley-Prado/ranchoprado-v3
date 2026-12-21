@@ -79,24 +79,29 @@ const PackagesIndexDynamic = () => {
       <Header />
       
       {/* Hero Section */}
-      <section 
-        className={`relative py-20 text-primary-foreground bg-cover bg-center overflow-hidden ${settings?.banner_pacotes_url ? 'bg-rio-blue' : 'bg-gradient-to-r from-primary to-primary/80'}`}
-        style={
-          settings?.banner_pacotes_url
-            ? { backgroundImage: `url("${settings.banner_pacotes_url}")` }
-            : undefined
-        }
-      >
-        <div className={`absolute inset-0 ${settings?.banner_pacotes_url ? 'bg-black/40 backdrop-blur-[1px]' : 'bg-black/10'}`}></div>
-        <div className="relative container mx-auto px-4 text-center z-10">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-md">
+      <section className="bg-gradient-to-r from-rio-blue to-water-green py-14 text-white">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-3xl md:text-5xl font-bold mb-4 drop-shadow-sm">
             Pacotes de Pescaria Personalizados
           </h1>
-          <p className="text-xl md:text-2xl max-w-3xl mx-auto text-primary-foreground/90 drop-shadow-md">
+          <p className="text-lg md:text-2xl max-w-3xl mx-auto text-white/95">
             Escolha o pacote perfeito para sua aventura no Rio São Francisco
           </p>
         </div>
       </section>
+
+      {/* Banner de Pacotes limpo (sem texto sobreposto nem cortes) */}
+      {settings?.banner_pacotes_url && (
+        <section className="max-w-5xl mx-auto px-4 pt-8">
+          <div className="rounded-2xl overflow-hidden shadow-xl border border-border bg-card">
+            <img
+              src={settings.banner_pacotes_url}
+              alt="Banner Pacotes de Pesca Rancho Prado"
+              className="w-full h-auto block"
+            />
+          </div>
+        </section>
+      )}
 
       {/* Pacotes Section */}
       <section className="py-16">

@@ -40,34 +40,18 @@ const BlogSection = () => {
     <section id="blog" className="py-16 bg-gradient-to-br from-slate-50 to-blue-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header da Seção */}
-        {settings?.banner_blog_url ? (
-          <div 
-            className="relative rounded-2xl overflow-hidden py-12 px-4 text-center text-white mb-12 bg-rio-blue bg-cover bg-center shadow-lg"
-            style={{ backgroundImage: `url("${settings.banner_blog_url}")` }}
-          >
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
-            <div className="relative z-10">
-              <div className="flex items-center justify-center space-x-2 mb-3">
-                <BookOpen className="h-8 w-8 text-sunset-orange" />
-                <h2 className="text-3xl font-bold drop-shadow-md">Blog Rancho Prado</h2>
-              </div>
-              <p className="text-lg opacity-90 max-w-2xl mx-auto drop-shadow-md">
-                Fique por dentro das últimas novidades, dicas de pesca e informações sobre o Rio São Francisco
-              </p>
-              <div className="flex items-center justify-center space-x-1 mt-3 text-sm text-sunset-orange">
-                <TrendingUp className="h-4 w-4" />
-                <span className="font-medium">Posts mais recentes</span>
-              </div>
-              
-              <div className="md:hidden mt-4 text-xs text-white/70 flex items-center justify-center space-x-2">
-                <ChevronLeft className="h-3 w-3 animate-pulse" />
-                <span>Deslize para ver mais posts</span>
-                <ChevronRight className="h-3 w-3 animate-pulse" />
-              </div>
+        <div className="mb-12">
+          {settings?.banner_blog_url && (
+            <div className="max-w-5xl mx-auto mb-8 rounded-2xl overflow-hidden shadow-xl border border-gray-200/80 bg-white">
+              <img
+                src={settings.banner_blog_url}
+                alt="Blog Rancho Prado"
+                loading="lazy"
+                className="w-full h-auto block"
+              />
             </div>
-          </div>
-        ) : (
-          <div className="text-center mb-12">
+          )}
+          <div className="text-center">
             <div className="flex items-center justify-center space-x-2 mb-4">
               <BookOpen className="h-8 w-8 text-rio-blue" />
               <h2 className="text-3xl font-bold text-gray-900">Blog Rancho Prado</h2>
@@ -86,7 +70,7 @@ const BlogSection = () => {
               <ChevronRight className="h-3 w-3 animate-pulse" />
             </div>
           </div>
-        )}
+        </div>
 
         {/* Carousel de Posts */}
         <div className="relative">

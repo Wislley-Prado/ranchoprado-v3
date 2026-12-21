@@ -134,19 +134,8 @@ const Blog = () => {
       
       <main className="flex-1 bg-gradient-to-br from-background to-muted/20">
         {/* Hero Section */}
-        <section 
-          className={`relative bg-cover bg-center py-20 text-white overflow-hidden ${settings?.banner_blog_url ? 'bg-rio-blue' : 'bg-gradient-to-r from-primary to-primary/80'}`}
-          style={
-            settings?.banner_blog_url
-              ? { backgroundImage: `url("${settings.banner_blog_url}")` }
-              : undefined
-          }
-        >
-          {settings?.banner_blog_url && (
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>
-          )}
-          
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <section className="bg-gradient-to-r from-rio-blue to-water-green py-12 text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/80 mb-4">
               <Link to="/" className="hover:text-white flex items-center gap-1">
                 <Home className="h-3.5 w-3.5" />
@@ -155,12 +144,25 @@ const Blog = () => {
               <ChevronRight className="h-3.5 w-3.5" />
               <span className="text-white font-medium">Blog</span>
             </nav>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 drop-shadow-md">Blog Rancho Prado</h1>
-            <p className="text-lg md:text-xl opacity-95 max-w-2xl drop-shadow-md">
+            <h1 className="text-3xl md:text-5xl font-bold mb-3 drop-shadow-sm">Blog Rancho Prado</h1>
+            <p className="text-base md:text-xl text-white/95 max-w-2xl">
               Dicas, novidades e informações sobre pesca no Rio São Francisco
             </p>
           </div>
         </section>
+
+        {/* Banner do Blog limpo (sem texto sobreposto nem cortes) */}
+        {settings?.banner_blog_url && (
+          <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+            <div className="rounded-2xl overflow-hidden shadow-xl border border-border bg-card">
+              <img
+                src={settings.banner_blog_url}
+                alt="Banner Blog Rancho Prado"
+                className="w-full h-auto block"
+              />
+            </div>
+          </section>
+        )}
 
         {/* Filters Section */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
