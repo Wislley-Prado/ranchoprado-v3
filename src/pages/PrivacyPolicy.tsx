@@ -1,7 +1,8 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { Shield, Eye, Database, Lock, UserCheck, Mail, Calendar, Cookie } from 'lucide-react';
+import { Shield, Eye, Database, Lock, UserCheck, Mail, Calendar, Cookie, Megaphone } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const PrivacyPolicy = () => {
@@ -41,6 +42,18 @@ const PrivacyPolicy = () => {
         'Cookies de marketing: Para personalizar anúncios e ofertas',
         'Cookies de personalização: Para lembrar suas preferências',
         'Você pode gerenciar suas preferências de cookies a qualquer momento'
+      ]
+    },
+    {
+      id: 'adsense',
+      title: 'Google AdSense e Publicidade de Terceiros',
+      icon: Megaphone,
+      content: [
+        'O Rancho Prado exibe anúncios veiculados pelo Google AdSense e parceiros patrocinados para manter gratuitamente ferramentas como o Nível da Represa, Calendário Lunar e Previsão do Tempo.',
+        'Fornecedores terceiros, incluindo o Google, utilizam cookies para veicular anúncios com base nas visitas anteriores do usuário ao nosso site ou a outros sites na internet.',
+        'Com o uso de cookies de publicidade, o Google e seus parceiros podem exibir anúncios personalizados conforme seus interesses de navegação.',
+        'Você pode desativar a publicidade personalizada a qualquer momento em Configurações de Anúncios do Google (https://adssettings.google.com) ou em https://www.aboutads.info.',
+        'Não compartilhamos dados cadastrais confidenciais com anunciantes sem o seu consentimento expresso.'
       ]
     },
     {
@@ -86,6 +99,14 @@ const PrivacyPolicy = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Política de Privacidade | Rancho Prado</title>
+        <meta
+          name="description"
+          content="Política de Privacidade, LGPD, Cookies e Google AdSense do portal Rancho Prado em Três Marias/MG."
+        />
+        <link rel="canonical" href="https://ranchoprado.com.br/politica-privacidade" />
+      </Helmet>
       <Header />
       
       {/* Hero Section */}
@@ -100,7 +121,7 @@ const PrivacyPolicy = () => {
           </p>
           <div className="mt-6 text-sm text-blue-200">
             <Calendar className="inline h-4 w-4 mr-1" />
-            Última atualização: Janeiro de 2024
+            Última atualização: Dezembro de 2026
           </div>
         </div>
       </section>

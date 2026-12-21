@@ -32,6 +32,9 @@ const PackagesIndex = React.lazy(() => import("./pages/PackagesIndex"));
 const PackagesIndexDynamic = React.lazy(() => import("./pages/PackagesIndexDynamic"));
 const PacoteDetalhes = React.lazy(() => import("./pages/PacoteDetalhes"));
 const PrivacyPolicy = React.lazy(() => import("./pages/PrivacyPolicy"));
+const TermosDeUso = React.lazy(() => import("./pages/TermosDeUso"));
+const Sobre = React.lazy(() => import("./pages/Sobre"));
+const Contato = React.lazy(() => import("./pages/Contato"));
 const Blog = React.lazy(() => import("./pages/Blog"));
 const BlogPost = React.lazy(() => import("./pages/BlogPost"));
 
@@ -122,6 +125,9 @@ const App = () => {
                 <Route path="/pacote/luxo" element={<PackageLuxo />} />
                 <Route path="/pacote/diamante" element={<PackageDiamante />} />
                 <Route path="/politica-privacidade" element={<PrivacyPolicy />} />
+                <Route path="/termos-de-uso" element={<TermosDeUso />} />
+                <Route path="/sobre" element={<Sobre />} />
+                <Route path="/contato" element={<Contato />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/pacote-vip" element={<PackageVip />} />

@@ -190,12 +190,18 @@ const Footer = () => {
               {settings?.copyright_text || '© 2026 Rancho Prado. Todos os direitos reservados.'}
             </div>
             <div className="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
+              <Link to="/sobre" className="text-gray-300 hover:text-sunset-orange transition-colors">
+                Sobre Nós
+              </Link>
+              <Link to="/contato" className="text-gray-300 hover:text-sunset-orange transition-colors">
+                Contato
+              </Link>
               <Link to="/politica-privacidade" className="text-gray-300 hover:text-sunset-orange transition-colors">
                 Política de Privacidade
               </Link>
-              <a href="#termos" className="text-gray-300 hover:text-sunset-orange transition-colors">
+              <Link to="/termos-de-uso" className="text-gray-300 hover:text-sunset-orange transition-colors">
                 Termos de Uso
-              </a>
+              </Link>
               <a href="#cookies" className="text-gray-300 hover:text-sunset-orange transition-colors" onClick={e => {
               e.preventDefault();
               // Reset cookie consent to show banner again
