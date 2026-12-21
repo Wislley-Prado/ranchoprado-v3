@@ -558,19 +558,6 @@ const RanchoDetalhes = () => {
         </div>
       </main>
 
-      {/* Seção de Compartilhamento */}
-      {rancho && (
-        <section className="py-8 bg-background">
-          <div className="container mx-auto px-4 max-w-4xl">
-            <ShareButtons
-              titulo={rancho.nome}
-              url={pageUrl}
-              descricao={`Rancho em ${rancho.localizacao} para ${rancho.capacidade} pessoas`}
-            />
-          </div>
-        </section>
-      )}
-
       {/* Seção de FAQs */}
       {rancho && (
         <section className="py-16 bg-muted/50">
@@ -581,6 +568,19 @@ const RanchoDetalhes = () => {
                 <RanchoFAQs ranchoId={rancho.id} />
               </CardContent>
             </Card>
+          </div>
+        </section>
+      )}
+
+      {/* Seção de Compartilhamento */}
+      {rancho && (
+        <section className="py-8 bg-background">
+          <div className="container mx-auto px-4 max-w-4xl">
+            <ShareButtons
+              titulo={rancho.nome}
+              url={pageUrl}
+              descricao={`Rancho em ${rancho.localizacao} para ${rancho.capacidade} pessoas`}
+            />
           </div>
         </section>
       )}

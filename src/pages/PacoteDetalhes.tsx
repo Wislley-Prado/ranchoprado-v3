@@ -413,17 +413,6 @@ const PacoteDetalhes = () => {
           </div>
         </section>
 
-        {/* Seção de Compartilhamento */}
-        <section className="py-8">
-          <div className="container max-w-4xl mx-auto px-4">
-            <ShareButtons
-              titulo={pacote.nome}
-              url={pageUrl}
-              descricao={`Pacote ${pacote.duracao} para ${pacote.pessoas} pessoas`}
-            />
-          </div>
-        </section>
-
         <section className="py-12">
           <div className="container max-w-7xl mx-auto px-4">
             <h2 className="text-3xl font-bold text-foreground mb-8 text-center">
@@ -432,6 +421,17 @@ const PacoteDetalhes = () => {
             <div className="max-w-3xl mx-auto">
               <PacoteFAQs pacoteId={pacote.id} />
             </div>
+          </div>
+        </section>
+
+        {/* Seção de Compartilhamento */}
+        <section className="py-8">
+          <div className="container max-w-4xl mx-auto px-4">
+            <ShareButtons
+              titulo={pacote.nome}
+              url={pageUrl}
+              descricao={`Pacote ${pacote.duracao} para ${pacote.pessoas} pessoas`}
+            />
           </div>
         </section>
       </PackagePageLayout>
