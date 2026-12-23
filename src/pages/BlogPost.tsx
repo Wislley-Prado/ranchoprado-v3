@@ -130,6 +130,14 @@ const BlogPost = () => {
   // Always use exact canonical production URL (preserves Google SEO ranking)
   const pageUrl = getBlogPostCanonicalUrl(post.slug);
   const ogImage = post.imagem_destaque || 'https://ranchoprado.com.br/og-image.png';
+  const customAuthorName = siteSettings?.autor_nome?.trim();
+  const authorName = customAuthorName || 'Rancho Prado';
+  const authorInitials = authorName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('') || 'RP';
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -141,8 +149,8 @@ const BlogPost = () => {
     datePublished: post.data_publicacao || post.created_at,
     dateModified: post.updated_at || post.data_publicacao || post.created_at,
     author: {
-      '@type': 'Organization',
-      name: 'Rancho Prado',
+      '@type': customAuthorName ? 'Person' : 'Organization',
+      name: authorName,
       url: 'https://ranchoprado.com.br',
     },
     publisher: {
@@ -214,12 +222,12 @@ const BlogPost = () => {
               <Avatar className="h-8 w-8 border border-border/60 bg-white">
                 <AvatarImage
                   src={siteSettings?.autor_avatar_url || siteSettings?.logo_url || '/logo-rancho-prado.png'}
-                  alt="Rancho Prado"
+                  alt={authorName}
                   className="object-cover"
                 />
-                <AvatarFallback className="text-xs">RP</AvatarFallback>
+                <AvatarFallback className="text-xs">{authorInitials}</AvatarFallback>
               </Avatar>
-              <span className="font-medium text-foreground">Rancho Prado</span>
+              <span className="font-medium text-foreground">{authorName}</span>
             </div>
           </div>
 

@@ -39,6 +39,7 @@ const Configuracoes = () => {
     google_tag_manager: '',
     custom_head_scripts: '',
     dam_webhook_url: '',
+    autor_nome: '',
     autor_avatar_url: '',
     // Redes sociais
     facebook_url: '',
@@ -86,6 +87,7 @@ const Configuracoes = () => {
           google_tag_manager: data.google_tag_manager || '',
           custom_head_scripts: data.custom_head_scripts || '',
           dam_webhook_url: (data as any).dam_webhook_url || '',
+          autor_nome: (data as any).autor_nome || '',
           autor_avatar_url: (data as any).autor_avatar_url || '',
           facebook_url: (data as any).facebook_url || '',
           instagram_url: (data as any).instagram_url || '',
@@ -554,25 +556,47 @@ const Configuracoes = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <User className="w-5 h-5" />
-              Avatar do Autor (Rancho Prado)
+              Autor / Editor do Blog
             </CardTitle>
             <CardDescription>
-              Envie uma imagem ou informe uma URL para o avatar que aparece nos posts e cards do blog
+              Defina o nome e a foto do editor que aparecem nos posts e cards do blog
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <ImageUploader
-              label="Foto do Avatar do Blog"
-              description="Imagem quadrada/redonda exibida ao lado de 'Rancho Prado' nos artigos e cards do blog (recomendado: 256x256px)"
-              currentUrl={settings.autor_avatar_url}
-              bucket="configuracoes"
-              path="autor-avatar"
-              field="autor_avatar_url"
-              maxWidth={256}
-              maxHeight={256}
-              onUpdate={handleSettingsUpdate}
-              previewSize="w-12 h-12 rounded-full"
-            />
+          <CardContent className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="autor_nome">Nome do Editor / Autor</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="autor_nome"
+                  placeholder="Ex: Wislley Prado"
+                  value={settings.autor_nome}
+                  onChange={(e) => setSettings({ ...settings, autor_nome: e.target.value })}
+                />
+                <Button type="button" onClick={handleSave} disabled={saving}>
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}
+                  Salvar
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Nome exibido ao lado do avatar em todos os artigos e cards do blog (se ficar vazio, exibe &quot;Rancho Prado&quot;).
+              </p>
+            </div>
+
+            <div className="pt-2 border-t">
+              <ImageUploader
+                label="Foto do Avatar do Editor"
+                description="Imagem quadrada/redonda exibida ao lado do nome do editor nos artigos e cards do blog (recomendado: 256x256px)"
+                currentUrl={settings.autor_avatar_url}
+                bucket="configuracoes"
+                path="autor-avatar"
+                field="autor_avatar_url"
+                maxWidth={256}
+                maxHeight={256}
+                onUpdate={handleSettingsUpdate}
+                previewSize="w-12 h-12 rounded-full"
+              />
+            </div>
+
             <div className="space-y-2 pt-2 border-t">
               <Label htmlFor="autor_avatar_url">Ou cole uma URL manual do Avatar</Label>
               <div className="flex gap-2">

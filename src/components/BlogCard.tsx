@@ -23,6 +23,13 @@ interface BlogCardProps {
 
 const BlogCard = ({ post }: BlogCardProps) => {
   const { data: siteSettings } = useSiteSettings();
+  const displayAuthor = siteSettings?.autor_nome?.trim() || post.author || 'Rancho Prado';
+  const authorInitials = displayAuthor
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('') || 'RP';
   const authorAvatarUrl =
     post.authorAvatar ||
     siteSettings?.autor_avatar_url ||
@@ -74,10 +81,10 @@ const BlogCard = ({ post }: BlogCardProps) => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Avatar className="h-6 w-6 border border-border/60 bg-white">
-              <AvatarImage src={authorAvatarUrl} alt={post.author} className="object-cover" />
-              <AvatarFallback className="text-[10px]">RP</AvatarFallback>
+              <AvatarImage src={authorAvatarUrl} alt={displayAuthor} className="object-cover" />
+              <AvatarFallback className="text-[10px]">{authorInitials}</AvatarFallback>
             </Avatar>
-            <span>{post.author}</span>
+            <span>{displayAuthor}</span>
           </div>
           <div className="flex items-center text-rio-blue text-sm font-medium group-hover:text-sunset-orange transition-colors">
             Ler mais

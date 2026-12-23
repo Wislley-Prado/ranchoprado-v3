@@ -79,7 +79,7 @@ const BlogSection = () => {
                         id: post.id,
                         title: post.titulo,
                         excerpt: post.resumo || '',
-                        author: 'Rancho Prado',
+                        author: settings?.autor_nome?.trim() || 'Rancho Prado',
                         date: new Date(post.data_publicacao || post.created_at).toLocaleDateString('pt-BR', {
                           day: 'numeric',
                           month: 'short',
