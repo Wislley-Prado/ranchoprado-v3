@@ -79,7 +79,7 @@ const saveBrandFieldDirect = async (field: string, value: string | null) => {
   throw error;
 };
 
-const ImageUploader = ({ label, description, currentUrl, bucket, path, field, maxWidth, maxHeight, onUpdate, previewSize = 'w-16 h-16' }: ImageUploaderProps) => {
+export const ImageUploader = ({ label, description, currentUrl, bucket, path, field, maxWidth, maxHeight, onUpdate, previewSize = 'w-16 h-16' }: ImageUploaderProps) => {
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [previewError, setPreviewError] = useState(false);

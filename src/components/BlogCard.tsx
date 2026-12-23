@@ -1,14 +1,17 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar, User, ArrowRight } from 'lucide-react';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Calendar, ArrowRight } from 'lucide-react';
 import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
+import { useSiteSettings } from '@/hooks/useOptimizedData';
 
 interface BlogPost {
   id: string;
   title: string;
   excerpt: string;
   author: string;
+  authorAvatar?: string;
   date: string;
   image: string;
   category: string;
@@ -19,6 +22,13 @@ interface BlogCardProps {
 }
 
 const BlogCard = ({ post }: BlogCardProps) => {
+  const { data: siteSettings } = useSiteSettings();
+  const authorAvatarUrl =
+    post.authorAvatar ||
+    siteSettings?.autor_avatar_url ||
+    siteSettings?.logo_url ||
+    '/logo-rancho-prado.png';
+
   return (
     <Card className="h-full hover:shadow-lg transition-shadow duration-300 group cursor-pointer">
       <div className="aspect-video overflow-hidden rounded-t-lg">
@@ -62,8 +72,11 @@ const BlogCard = ({ post }: BlogCardProps) => {
           {post.excerpt}
         </p>
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-1 text-sm text-muted-foreground">
-            <User className="h-3 w-3" />
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Avatar className="h-6 w-6 border border-border/60 bg-white">
+              <AvatarImage src={authorAvatarUrl} alt={post.author} className="object-cover" />
+              <AvatarFallback className="text-[10px]">RP</AvatarFallback>
+            </Avatar>
             <span>{post.author}</span>
           </div>
           <div className="flex items-center text-rio-blue text-sm font-medium group-hover:text-sunset-orange transition-colors">

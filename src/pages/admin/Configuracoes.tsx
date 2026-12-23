@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, Save, Code2, TrendingUp, Webhook, AlertCircle, RefreshCw, Database, Clock, User, Share2, Phone, Mail, Facebook, Instagram, Youtube, Calendar, FileText, Link2, Trash2, HardDrive, Pause, Play } from 'lucide-react';
-import { BrandImagesCard } from '@/components/admin/configuracoes/BrandImagesCard';
+import { BrandImagesCard, ImageUploader } from '@/components/admin/configuracoes/BrandImagesCard';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -557,32 +557,40 @@ const Configuracoes = () => {
               Avatar do Autor (Rancho Prado)
             </CardTitle>
             <CardDescription>
-              Configure a imagem do avatar que aparece nos posts do blog
+              Envie uma imagem ou informe uma URL para o avatar que aparece nos posts e cards do blog
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="autor_avatar_url">URL do Avatar</Label>
-              <Input
-                id="autor_avatar_url"
-                placeholder="https://exemplo.com/avatar.jpg"
-                value={settings.autor_avatar_url}
-                onChange={(e) => setSettings({ ...settings, autor_avatar_url: e.target.value })}
-              />
+            <ImageUploader
+              label="Foto do Avatar do Blog"
+              description="Imagem quadrada/redonda exibida ao lado de 'Rancho Prado' nos artigos e cards do blog (recomendado: 256x256px)"
+              currentUrl={settings.autor_avatar_url}
+              bucket="configuracoes"
+              path="autor-avatar"
+              field="autor_avatar_url"
+              maxWidth={256}
+              maxHeight={256}
+              onUpdate={handleSettingsUpdate}
+              previewSize="w-12 h-12 rounded-full"
+            />
+            <div className="space-y-2 pt-2 border-t">
+              <Label htmlFor="autor_avatar_url">Ou cole uma URL manual do Avatar</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="autor_avatar_url"
+                  placeholder="https://exemplo.com/avatar.jpg"
+                  value={settings.autor_avatar_url}
+                  onChange={(e) => setSettings({ ...settings, autor_avatar_url: e.target.value })}
+                />
+                <Button type="button" variant="secondary" onClick={handleSave} disabled={saving}>
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}
+                  Salvar
+                </Button>
+              </div>
               <p className="text-xs text-muted-foreground">
-                URL da imagem do avatar do Rancho Prado (recomendado: 100x100px)
+                Se ficar vazio, o blog usa automaticamente a logo oficial do Rancho Prado.
               </p>
             </div>
-            {settings.autor_avatar_url && (
-              <div className="flex items-center gap-3">
-                <img 
-                  src={settings.autor_avatar_url} 
-                  alt="Preview do avatar" 
-                  className="w-12 h-12 rounded-full object-cover border"
-                />
-                <span className="text-sm text-muted-foreground">Preview do avatar</span>
-              </div>
-            )}
           </CardContent>
         </Card>
 

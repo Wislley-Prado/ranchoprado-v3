@@ -29,6 +29,7 @@ const ALLOWED_FIELDS = new Set([
   'banner_blog_url',
   'banner_ranchos_url',
   'banner_pacotes_url',
+  'autor_avatar_url',
 ]);
 
 const ALLOWED_BUCKETS = new Set(['configuracoes']);

@@ -211,11 +211,15 @@ const BlogPost = () => {
               </time>
             </div>
             <div className="flex items-center gap-2">
-              <Avatar className="h-6 w-6">
-                <AvatarImage src={siteSettings?.autor_avatar_url || undefined} alt="Rancho Prado" />
+              <Avatar className="h-8 w-8 border border-border/60 bg-white">
+                <AvatarImage
+                  src={siteSettings?.autor_avatar_url || siteSettings?.logo_url || '/logo-rancho-prado.png'}
+                  alt="Rancho Prado"
+                  className="object-cover"
+                />
                 <AvatarFallback className="text-xs">RP</AvatarFallback>
               </Avatar>
-              <span>Rancho Prado</span>
+              <span className="font-medium text-foreground">Rancho Prado</span>
             </div>
           </div>
 
