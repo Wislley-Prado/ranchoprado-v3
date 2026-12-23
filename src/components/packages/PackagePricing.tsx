@@ -2,6 +2,7 @@ import { Check, MessageCircle, Shield, TrendingUp, Percent } from 'lucide-react'
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { formatBRL } from '@/lib/htmlUtils';
 
 interface PackagePricingProps {
   price: number;
@@ -62,12 +63,12 @@ export const PackagePricing = ({
           {/* Preço em Destaque */}
           <div className="text-center space-y-2 py-4">
             {/* Parcelas - DESTAQUE PRINCIPAL */}
-            <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl py-4 px-6 shadow-lg">
-              <div className="text-sm font-medium opacity-90">em até</div>
-              <div className="text-4xl font-extrabold tracking-tight">
-                {displayInstallments.count}x de R$ {displayInstallments.value.toFixed(2).replace('.', ',')}
+            <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl py-4 px-5 shadow-md">
+              <div className="text-xs uppercase tracking-wider font-medium opacity-90">em até</div>
+              <div className="text-2xl xl:text-3xl font-extrabold tracking-tight mt-0.5">
+                {displayInstallments.count}x de {formatBRL(displayInstallments.value)}
               </div>
-              <div className="text-xs opacity-80 mt-1">sem juros no cartão</div>
+              <div className="text-xs opacity-85 mt-1">sem juros no cartão</div>
             </div>
             
             {/* Preço à vista */}
@@ -75,8 +76,8 @@ export const PackagePricing = ({
               {discount && discount > 0 ? (
                 <>
                   <div className="flex items-center justify-center gap-2">
-                    <span className="text-lg line-through text-muted-foreground">
-                      R$ {price.toFixed(2).replace('.', ',')}
+                    <span className="text-base line-through text-muted-foreground">
+                      {formatBRL(price)}
                     </span>
                     <Badge variant="secondary" className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
                       <Percent className="w-3 h-3 mr-1" />
@@ -84,12 +85,12 @@ export const PackagePricing = ({
                     </Badge>
                   </div>
                   <div className="text-2xl font-bold text-foreground">
-                    R$ {discountedPrice.toFixed(2).replace('.', ',')} <span className="text-base font-normal text-muted-foreground">à vista</span>
+                    {formatBRL(discountedPrice)} <span className="text-sm font-normal text-muted-foreground">à vista</span>
                   </div>
                 </>
               ) : (
                 <div className="text-xl font-semibold text-foreground">
-                  ou R$ {price.toFixed(2).replace('.', ',')} à vista
+                  ou {formatBRL(price)} à vista
                 </div>
               )}
             </div>

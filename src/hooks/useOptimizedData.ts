@@ -419,7 +419,7 @@ export const usePacotes = (onlyActive = true) => {
 };
 
 export const usePacoteBySlug = (slug: string | undefined) => {
-  const { data: pacotes } = usePacotes(false);
+  const { data: pacotes } = usePacotes(true);
   
   return useQuery(
     ['pacote', slug],
@@ -427,13 +427,13 @@ export const usePacoteBySlug = (slug: string | undefined) => {
       `pacote_${slug}`,
       TTL.LISTS,
       async () => {
-        // First check if we already have it from the list
+        // First check if we already have it from the active list
         if (pacotes) {
-          const found = pacotes.find(p => p.slug === slug);
+          const found = pacotes.find(p => p.slug === slug && p.ativo);
           if (found) return found;
         }
 
-        // Fetch individually if not in list
+        // Fetch individually if not in list (somente pacotes ativos)
         const { data, error } = await supabase
           .from('pacotes')
           .select(`
@@ -443,6 +443,7 @@ export const usePacoteBySlug = (slug: string | undefined) => {
             )
           `)
           .eq('slug', slug)
+          .eq('ativo', true)
           .maybeSingle();
 
         if (error) throw error;
@@ -797,7 +798,7 @@ export const useFAQEstatisticas = () => {
       cacheTime: TTL.STATIC,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       retry: 1,
     }
   );
@@ -822,7 +823,7 @@ export const useRanchoEstatisticas = () => {
       cacheTime: TTL.STATIC,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       retry: 1,
     }
   );
@@ -862,7 +863,7 @@ export const useAdminDepoimentos = () => {
       cacheTime: TTL.STATIC,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       retry: 1,
     }
   );
@@ -892,7 +893,7 @@ export const useAdminBlogPosts = () => {
       cacheTime: TTL.STATIC,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       retry: 1,
     }
   );
@@ -943,7 +944,7 @@ export const useAdminPacotes = () => {
       cacheTime: TTL.STATIC,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       retry: 1,
     }
   );
@@ -1041,7 +1042,11 @@ export const useInvalidateCache = () => {
     },
     invalidateAdminPacotes: () => {
       invalidateCacheByPrefix('admin_pacotes');
+      invalidateCacheByPrefix('pacotes');
+      invalidateCacheByPrefix('pacote_');
       queryClient.invalidateQueries(['admin-pacotes-cached']);
+      queryClient.invalidateQueries(['pacotes']);
+      queryClient.invalidateQueries(['pacote']);
     },
     invalidateDashboard: () => {
       invalidateCacheByPrefix('dashboard_stats');

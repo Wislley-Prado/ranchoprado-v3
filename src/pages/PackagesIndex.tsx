@@ -8,6 +8,7 @@ import Header from '@/components/Header';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import FeaturedPackagesCarousel from '@/components/FeaturedPackagesCarousel';
+import { stripHtml } from '@/lib/htmlUtils';
 
 interface PacoteImage {
   id: string;
@@ -73,7 +74,7 @@ const PackagesIndex = () => {
             id: index + 1,
             slug: pacote.slug,
             title: pacote.nome,
-            description: pacote.descricao || '',
+            description: stripHtml(pacote.descricao),
             price: pacote.preco,
             priceFormatted: `R$ ${pacote.preco.toFixed(2).replace('.', ',')}`,
             parcelasQtd,

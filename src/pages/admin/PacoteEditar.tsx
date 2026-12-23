@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft } from 'lucide-react';
 import { PacoteForm } from '@/components/admin/pacote/PacoteForm';
 import { supabase } from '@/integrations/supabase/client';
-import { invalidateCacheByPrefix } from '@/lib/cacheService';
+import { useInvalidateCache } from '@/hooks/useOptimizedData';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -20,6 +20,7 @@ const PacoteEditar = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { invalidateAdminPacotes, invalidatePacotes, invalidateDashboard } = useInvalidateCache();
 
   const { data: pacote, isLoading, error } = useQuery({
     queryKey: ['pacote', id],
@@ -36,9 +37,9 @@ const PacoteEditar = () => {
   });
 
   const handleSuccess = () => {
-    invalidateCacheByPrefix('pacotes');
-    queryClient.invalidateQueries({ queryKey: ['admin-pacotes'] });
-    queryClient.invalidateQueries({ queryKey: ['pacotes'] });
+    invalidateAdminPacotes();
+    invalidatePacotes();
+    invalidateDashboard();
     queryClient.invalidateQueries({ queryKey: ['pacote', id] });
     navigate('/admin/pacotes');
   };

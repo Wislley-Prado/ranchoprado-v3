@@ -4,6 +4,7 @@ import PackageFeatures from './PackageFeatures';
 import { usePacotes, useSiteSettings } from '@/hooks/useOptimizedData';
 import { Skeleton } from './ui/skeleton';
 import { SectionBannerDivider } from './SectionBannerDivider';
+import { formatBRL, stripHtml } from '@/lib/htmlUtils';
 
 const PackagesSection = () => {
   const { data: pacotesData, isLoading } = usePacotes(true);
@@ -14,16 +15,19 @@ const PackagesSection = () => {
     if (!pacotesData) return [];
     return pacotesData.map((pacote, index) => {
       const mainImage = pacote.imagens.find(img => img.principal) || pacote.imagens[0];
+      const highlights = Array.from(
+        new Set([...(pacote.inclusos || []), ...(pacote.caracteristicas || [])].filter(Boolean))
+      );
       return {
         id: index + 1,
         slug: pacote.slug || '',
         title: pacote.nome,
-        description: pacote.descricao || '',
-        price: `R$ ${pacote.preco.toFixed(2)}`,
+        description: stripHtml(pacote.descricao),
+        price: formatBRL(pacote.preco),
         duration: pacote.duracao,
-        people: `${pacote.pessoas} pessoas`,
+        people: `${pacote.pessoas} pessoa${pacote.pessoas > 1 ? 's' : ''}`,
         rating: pacote.rating,
-        features: pacote.inclusos || [],
+        features: highlights.slice(0, 4),
         image: mainImage?.url || '',
         popular: pacote.popular
       };

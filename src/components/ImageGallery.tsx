@@ -12,9 +12,10 @@ interface ImageGalleryProps {
     principal?: boolean;
   }[];
   title?: string;
+  fit?: 'cover' | 'smartContain';
 }
 
-export const ImageGallery = ({ images, title }: ImageGalleryProps) => {
+export const ImageGallery = ({ images, title, fit = 'cover' }: ImageGalleryProps) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
@@ -54,13 +55,38 @@ export const ImageGallery = ({ images, title }: ImageGalleryProps) => {
         {/* Main Image with Navigation */}
         <div className="relative group">
           <div 
-            className="relative overflow-hidden rounded-2xl cursor-pointer"
+            className={cn(
+              "relative overflow-hidden rounded-2xl cursor-pointer",
+              fit === 'smartContain'
+                ? "aspect-[16/10] max-h-[540px] w-full bg-slate-950 flex items-center justify-center"
+                : "w-full"
+            )}
             onClick={() => setLightboxOpen(true)}
           >
+            {fit === 'smartContain' && (
+              <img
+                src={getOptimizedUrl(images[selectedIndex]?.url, 400)}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 pointer-events-none select-none"
+                onError={(e) => {
+                  const original = getOriginalUrl(images[selectedIndex]?.url);
+                  if (e.currentTarget.src !== original) {
+                    e.currentTarget.src = original;
+                  }
+                }}
+              />
+            )}
+
             <img
-              src={getOptimizedUrl(images[selectedIndex]?.url, 800)}
+              src={getOptimizedUrl(images[selectedIndex]?.url, 1200)}
               alt={images[selectedIndex]?.alt_text || title || 'Imagem'}
-              className="w-full h-[400px] lg:h-[500px] object-cover transition-transform duration-500 group-hover:scale-105"
+              className={cn(
+                "transition-transform duration-500",
+                fit === 'smartContain'
+                  ? "relative z-10 max-h-full max-w-full w-auto h-auto object-contain group-hover:scale-[1.02]"
+                  : "w-full h-[400px] lg:h-[500px] object-cover group-hover:scale-105"
+              )}
               loading="eager"
               /* fetchpriority handled natively by browser for eager images */
               onError={(e) => {
@@ -72,16 +98,16 @@ export const ImageGallery = ({ images, title }: ImageGalleryProps) => {
             />
             
             {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             
             {/* Zoom Hint */}
-            <div className="absolute bottom-4 right-4 flex items-center gap-2 bg-black/60 backdrop-blur-sm text-white px-3 py-2 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+            <div className="absolute bottom-4 right-4 z-20 flex items-center gap-2 bg-black/65 backdrop-blur-sm text-white px-3 py-2 rounded-full opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300">
               <Expand className="h-4 w-4" />
-              <span className="text-sm font-medium">Clique para ampliar</span>
+              <span className="text-xs sm:text-sm font-medium">Ampliar</span>
             </div>
 
             {/* Image Counter */}
-            <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-sm font-medium">
+            <div className="absolute top-4 left-4 z-20 bg-black/65 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-sm font-medium">
               {selectedIndex + 1} / {images.length}
             </div>
           </div>
@@ -93,7 +119,8 @@ export const ImageGallery = ({ images, title }: ImageGalleryProps) => {
                 variant="ghost"
                 size="icon"
                 onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
-                className="absolute left-3 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/90 dark:bg-black/70 hover:bg-white dark:hover:bg-black shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-2 group-hover:translate-x-0"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-white/90 dark:bg-black/75 hover:bg-white dark:hover:bg-black shadow-lg transition-all duration-200"
+                aria-label="Foto anterior"
               >
                 <ChevronLeft className="h-6 w-6" />
               </Button>
@@ -101,7 +128,8 @@ export const ImageGallery = ({ images, title }: ImageGalleryProps) => {
                 variant="ghost"
                 size="icon"
                 onClick={(e) => { e.stopPropagation(); goToNext(); }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/90 dark:bg-black/70 hover:bg-white dark:hover:bg-black shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-white/90 dark:bg-black/75 hover:bg-white dark:hover:bg-black shadow-lg transition-all duration-200"
+                aria-label="Próxima foto"
               >
                 <ChevronRight className="h-6 w-6" />
               </Button>

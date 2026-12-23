@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
 import { PacoteForm } from '@/components/admin/pacote/PacoteForm';
+import { useInvalidateCache } from '@/hooks/useOptimizedData';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,8 +15,12 @@ import {
 
 const PacoteNovo = () => {
   const navigate = useNavigate();
+  const { invalidateAdminPacotes, invalidatePacotes, invalidateDashboard } = useInvalidateCache();
 
   const handleSuccess = () => {
+    invalidateAdminPacotes();
+    invalidatePacotes();
+    invalidateDashboard();
     navigate('/admin/pacotes');
   };
 

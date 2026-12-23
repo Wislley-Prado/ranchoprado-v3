@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Clock, Users, Fish, Star, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
+import { stripHtml } from '@/lib/htmlUtils';
 
 interface Package {
   id: number;
@@ -77,7 +78,7 @@ const PackageCard = ({ pkg }: PackageCardProps) => {
       </CardHeader>
 
       <CardContent className="p-6">
-        <p className="text-gray-600 mb-4">{pkg.description}</p>
+        <p className="text-gray-600 mb-4 line-clamp-3">{stripHtml(pkg.description)}</p>
 
         {/* Package Info */}
         <div className="flex justify-between items-center mb-4">

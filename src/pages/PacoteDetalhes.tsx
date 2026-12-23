@@ -4,15 +4,27 @@ import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { AnunciosSection } from '@/components/AnunciosSection';
-import { Loader2, Fish, Home, Map, Utensils, Wifi, Car, Shield, Play, MapPin, Navigation, Compass, ExternalLink, Copy } from 'lucide-react';
+import {
+  Loader2,
+  ArrowLeft,
+  Star,
+  Clock,
+  Users,
+  MapPin,
+  Sparkles,
+  CheckCircle2,
+  Play,
+  Navigation,
+  Compass,
+  ExternalLink,
+  Copy,
+  MessageCircle,
+  Package,
+} from 'lucide-react';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
 import { usePacoteAnalytics, dispararPixel } from '@/hooks/usePacoteAnalytics';
 import { PacoteFAQs } from '@/components/PacoteFAQs';
-import { PackagePageLayout } from '@/components/packages/PackagePageLayout';
-import { PackageHero } from '@/components/packages/PackageHero';
-import { PackageQuickInfo } from '@/components/packages/PackageQuickInfo';
 import { PackageAbout } from '@/components/packages/PackageAbout';
-import { PackageFeatures } from '@/components/packages/PackageFeatures';
 import { PackagePricing } from '@/components/packages/PackagePricing';
 import { PackageTestimonials } from '@/components/packages/PackageTestimonials';
 import { ImageGallery } from '@/components/ImageGallery';
@@ -24,15 +36,20 @@ import { toast } from 'sonner';
 import { usePacoteBySlug } from '@/hooks/useOptimizedData';
 import { ShareButtons } from '@/components/ShareButtons';
 import { SITE_CONFIG } from '@/lib/constants';
+import { stripHtml } from '@/lib/htmlUtils';
+
+const TIPO_LABELS: Record<string, string> = {
+  pescaria: 'Pacote de Pescaria',
+  completo: 'Pacote Completo',
+  personalizado: 'Pacote Personalizado',
+};
 
 const PacoteDetalhes = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  
-  // Use optimized hook with cache
+
   const { data: pacoteData, isLoading: loading } = usePacoteBySlug(slug);
-  
-  // Transform to expected format
+
   const pacote = useMemo(() => {
     if (!pacoteData) return null;
     return {
@@ -44,9 +61,9 @@ const PacoteDetalhes = () => {
       duracao: pacoteData.duracao,
       pessoas: pacoteData.pessoas,
       rating: pacoteData.rating,
-      tipo: pacoteData.tipo || '',
-      caracteristicas: pacoteData.caracteristicas,
-      inclusos: pacoteData.inclusos,
+      tipo: pacoteData.tipo || 'pescaria',
+      caracteristicas: pacoteData.caracteristicas || [],
+      inclusos: pacoteData.inclusos || [],
       ativo: pacoteData.ativo,
       popular: pacoteData.popular,
       destaque: pacoteData.destaque,
@@ -60,7 +77,7 @@ const PacoteDetalhes = () => {
       endereco_completo: pacoteData.endereco_completo,
       latitude: pacoteData.latitude,
       longitude: pacoteData.longitude,
-      imagens: pacoteData.imagens.map(img => ({
+      imagens: (pacoteData.imagens || []).map((img) => ({
         url: img.url,
         alt_text: img.alt_text || '',
         principal: img.principal,
@@ -68,97 +85,64 @@ const PacoteDetalhes = () => {
     };
   }, [pacoteData]);
 
-  // WhatsApp padrão do site, usado se o pacote não tiver um específico
-  const whatsappPadrao = "5538999755886";
+  const whatsappPadrao = '5538988320108';
 
-  // Hook de analytics - SEMPRE deve ser chamado no nível superior
   usePacoteAnalytics(pacote?.id || '', 'visualizacao');
 
-  // Registra visualização automaticamente quando o pacote for carregado
   useEffect(() => {
-    if (pacote?.id) {
-      // Disparar pixel personalizado se configurado
-      if (pacote.tracking_code) {
-        dispararPixel(pacote.tracking_code, 'ViewContent', {
-          content_name: pacote.nome,
-          content_id: pacote.id,
-          content_type: 'product',
-          value: pacote.preco,
-          currency: 'BRL'
-        });
-      }
+    if (pacote?.id && pacote.tracking_code) {
+      dispararPixel(pacote.tracking_code, 'ViewContent', {
+        content_name: pacote.nome,
+        content_id: pacote.id,
+        content_type: 'product',
+        value: pacote.preco,
+        currency: 'BRL',
+      });
     }
   }, [pacote]);
 
-  // Redirect if pacote not found
   useEffect(() => {
     if (!loading && !pacote) {
-      toast.error('Pacote não encontrado');
+      toast.error('Pacote não encontrado ou temporariamente indisponível');
       navigate('/pacotes');
     }
   }, [loading, pacote, navigate]);
 
+  const formatWhatsAppNumber = (raw?: string | null) => {
+    const digits = (raw || '').replace(/\D/g, '');
+    if (!digits) return whatsappPadrao;
+    if (digits.startsWith('55') && digits.length >= 12) return digits;
+    if (digits.length === 10 || digits.length === 11) return `55${digits}`;
+    return digits;
+  };
 
   const handleWhatsAppClick = () => {
-    if (pacote) {
-      // Disparar pixel personalizado se configurado
-      if (pacote.tracking_code) {
-        dispararPixel(pacote.tracking_code, 'Contact', {
-          content_name: pacote.nome,
-          content_id: pacote.id,
-          content_type: 'product'
-        });
-      }
+    if (pacote?.tracking_code) {
+      dispararPixel(pacote.tracking_code, 'Contact', {
+        content_name: pacote.nome,
+        content_id: pacote.id,
+        content_type: 'product',
+      });
     }
 
-    const telefone = pacote?.telefone_whatsapp || whatsappPadrao;
+    const telefone = formatWhatsAppNumber(pacote?.telefone_whatsapp);
     const mensagem = `Olá! Gostaria de saber mais informações sobre o pacote "${pacote?.nome}"`;
-    const whatsappUrl = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
-    window.open(whatsappUrl, '_blank');
+    window.open(`https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`, '_blank');
   };
 
   const handleReservarClick = () => {
-    if (pacote) {
-      // Disparar pixel personalizado se configurado
-      if (pacote.tracking_code) {
-        dispararPixel(pacote.tracking_code, 'InitiateCheckout', {
-          content_name: pacote.nome,
-          content_id: pacote.id,
-          content_type: 'product',
-          value: pacote.preco,
-          currency: 'BRL'
-        });
-      }
+    if (pacote?.tracking_code) {
+      dispararPixel(pacote.tracking_code, 'InitiateCheckout', {
+        content_name: pacote.nome,
+        content_id: pacote.id,
+        content_type: 'product',
+        value: pacote.preco,
+        currency: 'BRL',
+      });
     }
     handleWhatsAppClick();
   };
 
-  // Mapear ícones para features
-  const iconMap: Record<string, any> = {
-    'pesca': Fish,
-    'acomodação': Home,
-    'localização': Map,
-    'refeições': Utensils,
-    'wifi': Wifi,
-    'transporte': Car,
-    'seguro': Shield,
-  };
-
-  const getFeatureIcon = (title: string) => {
-    const key = Object.keys(iconMap).find(k => 
-      title.toLowerCase().includes(k)
-    );
-    return iconMap[key] || Fish;
-  };
-
-  // Converter características em features
-  const features = pacote?.caracteristicas.slice(0, 8).map((carac) => ({
-    icon: getFeatureIcon(carac),
-    title: carac.split(':')[0] || carac,
-    description: carac.split(':')[1]?.trim() || 'Incluso no pacote'
-  })) || [];
-
-  // Determinar tier baseado no preço
   const getTier = (): 'vip' | 'luxo' | 'diamante' => {
     if (!pacote) return 'vip';
     if (pacote.preco > 2000) return 'diamante';
@@ -166,10 +150,13 @@ const PacoteDetalhes = () => {
     return 'vip';
   };
 
-  // Imagem principal
-  const mainImage = pacote?.imagens.find(img => img.principal)?.url || 
-                   pacote?.imagens[0]?.url || 
-                   '/placeholder.svg';
+  const includedItems = useMemo(() => {
+    if (!pacote) return [];
+    const combined = [...pacote.inclusos, ...pacote.caracteristicas]
+      .map((item) => item?.trim())
+      .filter(Boolean);
+    return Array.from(new Set(combined));
+  }, [pacote]);
 
   if (loading) {
     return (
@@ -188,257 +175,340 @@ const PacoteDetalhes = () => {
   }
 
   const tier = getTier();
-  const badge = pacote.popular ? 'popular' : pacote.destaque ? 'destaque' : undefined;
-
-  const heroImage = pacote.imagens.find(img => img.principal)?.url || pacote.imagens[0]?.url || '/og-image.png';
-  // Always use production domain for sharing URLs
+  const heroImage =
+    pacote.imagens.find((img) => img.principal)?.url ||
+    pacote.imagens[0]?.url ||
+    'https://ranchoprado.com.br/og-image.png';
   const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/pacote/${pacote.slug}`;
+  const metaDescription =
+    stripHtml(pacote.descricao).substring(0, 160) ||
+    `Pacote ${pacote.nome}. ${pacote.duracao} para ${pacote.pessoas} pessoa${pacote.pessoas > 1 ? 's' : ''}.`;
+  const locationLabel = pacote.endereco_completo || 'Rio São Francisco • Três Marias/MG';
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-background">
       <Helmet>
         <title>{pacote.nome} | Pacote de Pesca - Rancho Prado</title>
-        <meta name="description" content={pacote.descricao?.substring(0, 160) || `Pacote ${pacote.nome}. ${pacote.duracao} para ${pacote.pessoas} pessoas.`} />
+        <meta name="description" content={metaDescription} />
         <meta property="og:title" content={`${pacote.nome} | Rancho Prado`} />
-        <meta property="og:description" content={pacote.descricao?.substring(0, 160) || `Pacote de pesca: ${pacote.duracao}`} />
+        <meta property="og:description" content={metaDescription} />
         <meta property="og:image" content={heroImage} />
         <meta property="og:url" content={pageUrl} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${pacote.nome} | Rancho Prado`} />
+        <meta name="twitter:description" content={metaDescription} />
         <meta name="twitter:image" content={heroImage} />
         <link rel="canonical" href={pageUrl} />
       </Helmet>
-      
+
       <Header />
-      <PackagePageLayout
-        sidebar={
-          <PackagePricing
-            price={pacote.preco}
-            tier={tier}
-            installments={pacote.parcela_valor || pacote.parcelas_quantidade ? {
-              count: pacote.parcelas_quantidade || 10,
-              value: pacote.parcela_valor || (pacote.preco / (pacote.parcelas_quantidade || 10))
-            } : undefined}
-            discount={pacote.desconto_avista}
-            spotsLeft={pacote.vagas_disponiveis}
-            onReserveClick={handleReservarClick}
-            onWhatsAppClick={handleWhatsAppClick}
-          />
-        }
-      >
-        <PackageHero
-          title={pacote.nome}
-          subtitle={pacote.tipo}
-          imageUrl={mainImage}
-          rating={pacote.rating}
-          reviewsCount={127}
-          badge={badge}
-          tier={tier}
-          onCtaClick={handleReservarClick}
-        />
 
-        <PackageQuickInfo
-          duration={pacote.duracao}
-          people={pacote.pessoas}
-          location={pacote.endereco_completo || 'Rio São Francisco'}
-          price={`R$ ${pacote.preco.toFixed(2)}`}
-        />
+      {/* Barra superior de navegação rápida */}
+      <div className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/pacotes')}
+            className="gap-2 text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Voltar para pacotes
+          </Button>
+          <Button
+            size="sm"
+            onClick={handleWhatsAppClick}
+            className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span className="hidden sm:inline">Tirar dúvidas no WhatsApp</span>
+            <span className="sm:hidden">WhatsApp</span>
+          </Button>
+        </div>
+      </div>
 
-        <PackageAbout
-          description={pacote.descricao}
-          highlights={pacote.caracteristicas?.slice(0, 6)}
-        />
+      <main className="flex-1">
+        {/* Cabeçalho limpo do Pacote */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <Badge variant="outline" className="gap-1.5 text-primary border-primary/30 bg-primary/5">
+              <Package className="w-3.5 h-3.5" />
+              {TIPO_LABELS[pacote.tipo] || 'Pacote de Pescaria'}
+            </Badge>
+            {pacote.popular && (
+              <Badge className="gap-1 bg-sunset-orange text-white border-0">
+                <Sparkles className="w-3 h-3" />
+                Mais Popular
+              </Badge>
+            )}
+            {pacote.destaque && (
+              <Badge variant="secondary">Em Destaque</Badge>
+            )}
+          </div>
 
-        {features.length > 0 && (
-          <PackageFeatures features={features} tier={tier} />
-        )}
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight leading-tight">
+            {pacote.nome}
+          </h1>
 
-        {/* Galeria Premium */}
-        {pacote.imagens.length > 0 && (
-          <section className="py-12">
-            <div className="container max-w-7xl mx-auto px-4">
-              <ImageGallery 
-                images={pacote.imagens.map(img => ({
-                  url: img.url,
-                  alt_text: img.alt_text,
-                  principal: img.principal
-                }))} 
-                title={pacote.nome} 
-              />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1.5 font-semibold text-foreground">
+              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+              <span>{Number(pacote.rating || 5).toFixed(1)}</span>
             </div>
+            <div className="flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-primary" />
+              <span>{pacote.duracao}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-primary" />
+              <span>
+                {pacote.pessoas} pessoa{pacote.pessoas > 1 ? 's' : ''}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-primary" />
+              <span>{locationLabel}</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Galeria Principal de Fotos no Topo (sem corte em artes promocionais) */}
+        {pacote.imagens.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+            <ImageGallery
+              images={pacote.imagens}
+              title={pacote.nome}
+              fit="smartContain"
+            />
           </section>
         )}
 
-        <Separator className="my-4" />
-
-        {/* Seção de Vídeo Premium */}
-        {pacote.video_youtube && (
-          <section className="py-12">
-            <div className="container max-w-7xl mx-auto px-4">
-              {/* Header com ícone gradiente */}
-              <div className="flex items-center gap-3 mb-8">
-                <div className="p-3 rounded-xl bg-gradient-to-br from-red-500 to-red-600 shadow-lg shadow-red-500/25">
-                  <Play className="h-6 w-6 text-white fill-white" />
-                </div>
-                <div>
-                  <h2 className="text-2xl md:text-3xl font-bold text-foreground">Conheça o Pacote</h2>
-                  <p className="text-sm text-muted-foreground">Assista ao vídeo e veja tudo que te espera</p>
-                </div>
+        {/* Conteúdo Principal (2 colunas) + Card de Preço Sticky */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            {/* Coluna Esquerda - Informações Completas */}
+            <div className="lg:col-span-2 space-y-8">
+              {/* Resumo Rápido */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <Card className="border bg-muted/20">
+                  <CardContent className="p-4 text-center space-y-1">
+                    <Clock className="w-5 h-5 text-primary mx-auto" />
+                    <p className="text-xs text-muted-foreground">Duração</p>
+                    <p className="text-sm font-semibold text-foreground">{pacote.duracao}</p>
+                  </CardContent>
+                </Card>
+                <Card className="border bg-muted/20">
+                  <CardContent className="p-4 text-center space-y-1">
+                    <Users className="w-5 h-5 text-primary mx-auto" />
+                    <p className="text-xs text-muted-foreground">Capacidade</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      {pacote.pessoas} pessoa{pacote.pessoas > 1 ? 's' : ''}
+                    </p>
+                  </CardContent>
+                </Card>
+                <Card className="border bg-muted/20">
+                  <CardContent className="p-4 text-center space-y-1">
+                    <MapPin className="w-5 h-5 text-primary mx-auto" />
+                    <p className="text-xs text-muted-foreground">Local</p>
+                    <p className="text-sm font-semibold text-foreground line-clamp-1">{locationLabel}</p>
+                  </CardContent>
+                </Card>
+                <Card className="border bg-muted/20">
+                  <CardContent className="p-4 text-center space-y-1">
+                    <Star className="w-5 h-5 text-yellow-500 fill-yellow-400 mx-auto" />
+                    <p className="text-xs text-muted-foreground">Avaliação</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      {Number(pacote.rating || 5).toFixed(1)} / 5.0
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
-              
-              <Card className="overflow-hidden shadow-xl border-0">
-                <div className="bg-gradient-to-r from-red-500 to-red-600 px-4 py-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-white text-sm font-medium flex items-center gap-2">
-                      <Play className="h-4 w-4 fill-white" />
-                      Vídeo do Pacote
-                    </span>
-                    <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">
-                      🎬 Exclusivo
+
+              {/* Sobre este pacote (HTML rico formatado) */}
+              <PackageAbout description={pacote.descricao} />
+
+              {/* O que está incluído */}
+              {includedItems.length > 0 && (
+                <Card className="border shadow-sm">
+                  <CardContent className="p-6 md:p-8">
+                    <h2 className="text-2xl font-bold text-foreground mb-1">
+                      O que está incluído
+                    </h2>
+                    <p className="text-sm text-muted-foreground mb-6">
+                      Tudo o que acompanha a sua experiência neste pacote
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {includedItems.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start gap-3 p-3.5 rounded-xl bg-muted/30 border border-border/50"
+                        >
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                          <span className="text-sm font-medium text-foreground">{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Vídeo do Pacote */}
+              {pacote.video_youtube && (
+                <Card className="overflow-hidden border shadow-sm">
+                  <div className="bg-gradient-to-r from-red-600 to-red-700 px-5 py-3.5 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5 text-white">
+                      <Play className="h-5 w-5 fill-white" />
+                      <h2 className="font-bold text-base sm:text-lg">Vídeo do Pacote</h2>
+                    </div>
+                    <Badge className="bg-white/20 text-white border-0 hover:bg-white/25">
+                      Exclusivo
                     </Badge>
                   </div>
-                </div>
-                <CardContent className="p-0">
-                  <YouTubePlayer videoUrl={pacote.video_youtube} title={pacote.nome} />
-                </CardContent>
-              </Card>
-            </div>
-          </section>
-        )}
+                  <CardContent className="p-4 sm:p-6 bg-muted/10">
+                    <YouTubePlayer videoUrl={pacote.video_youtube} title={pacote.nome} />
+                  </CardContent>
+                </Card>
+              )}
 
-        <Separator className="my-4" />
+              {/* Localização */}
+              {pacote.latitude && pacote.longitude && (
+                <Card className="overflow-hidden border shadow-sm">
+                  <CardContent className="p-6 md:p-8 space-y-5">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+                        <MapPin className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-2xl font-bold text-foreground">Localização</h2>
+                        <p className="text-sm text-muted-foreground">
+                          Veja onde acontece a pescaria
+                        </p>
+                      </div>
+                    </div>
 
-        {/* Seção de Localização Premium */}
-        {pacote.latitude && pacote.longitude && (
-          <section className="py-12 bg-muted/30">
-            <div className="container max-w-7xl mx-auto px-4">
-              {/* Header com ícone gradiente */}
-              <div className="flex items-center gap-3 mb-8">
-                <div className="p-3 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/25">
-                  <MapPin className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h2 className="text-2xl md:text-3xl font-bold text-foreground">Localização</h2>
-                  <p className="text-sm text-muted-foreground">Veja como chegar ao local da pescaria</p>
-                </div>
-              </div>
-
-              {/* Card de Endereço */}
-              {pacote.endereco_completo && (
-                <Card className="mb-6 bg-gradient-to-r from-blue-50/50 to-indigo-50/50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200/50 dark:border-blue-800/50">
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
-                      <Navigation className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" />
-                      <div className="flex-1">
-                        <p className="font-medium text-foreground">{pacote.endereco_completo}</p>
-                        <div className="flex flex-wrap gap-2 mt-3">
-                          <Button 
-                            size="sm" 
+                    {pacote.endereco_completo && (
+                      <div className="p-4 rounded-xl bg-muted/40 border border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-start gap-2.5">
+                          <Navigation className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                          <span className="font-medium text-foreground">{pacote.endereco_completo}</span>
+                        </div>
+                        <div className="flex gap-2 flex-shrink-0">
+                          <Button
+                            size="sm"
                             variant="outline"
-                            className="border-blue-300 dark:border-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900/30"
-                            onClick={() => {
-                              const mapsUrl = `https://www.google.com/maps?q=${pacote.latitude},${pacote.longitude}`;
-                              window.open(mapsUrl, '_blank');
-                            }}
+                            onClick={() =>
+                              window.open(
+                                `https://www.google.com/maps?q=${pacote.latitude},${pacote.longitude}`,
+                                '_blank'
+                              )
+                            }
                           >
-                            <ExternalLink className="h-4 w-4 mr-2" />
+                            <ExternalLink className="h-4 w-4 mr-1.5" />
                             Abrir no Maps
                           </Button>
-                          <Button 
-                            size="sm" 
+                          <Button
+                            size="sm"
                             variant="outline"
-                            className="border-blue-300 dark:border-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900/30"
                             onClick={() => {
                               navigator.clipboard.writeText(pacote.endereco_completo || '');
                               toast.success('Endereço copiado!');
                             }}
                           >
-                            <Copy className="h-4 w-4 mr-2" />
+                            <Copy className="h-4 w-4 mr-1.5" />
                             Copiar
                           </Button>
                         </div>
+                      </div>
+                    )}
+
+                    <div className="rounded-xl overflow-hidden border">
+                      <div className="bg-slate-900 px-4 py-2.5 flex items-center justify-between text-white text-xs sm:text-sm">
+                        <span className="flex items-center gap-2">
+                          <Compass className="h-4 w-4 text-sky-400" />
+                          {Math.abs(pacote.latitude).toFixed(4)}°S, {Math.abs(pacote.longitude).toFixed(4)}°W
+                        </span>
+                        <Badge className="bg-white/15 text-white border-0 text-xs">
+                          Localização exata
+                        </Badge>
+                      </div>
+                      <div className="relative w-full h-[360px]">
+                        <iframe
+                          src={`https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3000!2d${pacote.longitude}!3d${pacote.latitude}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1spt-BR!2sbr!4v1`}
+                          width="100%"
+                          height="100%"
+                          style={{ border: 0 }}
+                          allowFullScreen
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          title={`Mapa - ${pacote.nome}`}
+                          className="absolute inset-0"
+                        />
                       </div>
                     </div>
                   </CardContent>
                 </Card>
               )}
 
-              {/* Mapa com Visual Premium */}
-              <Card className="overflow-hidden shadow-xl border-0">
-                <div className="bg-gradient-to-r from-blue-500 to-indigo-600 px-4 py-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-white text-sm font-medium flex items-center gap-2">
-                      <Compass className="h-4 w-4" />
-                      {Math.abs(pacote.latitude).toFixed(4)}°S, {Math.abs(pacote.longitude).toFixed(4)}°W
-                    </span>
-                    <Badge className="bg-white/20 text-white border-0 hover:bg-white/30 animate-pulse">
-                      📍 Localização exata
-                    </Badge>
-                  </div>
+              {/* Depoimentos */}
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-2xl font-bold text-foreground">O que nossos clientes dizem</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Experiências reais de quem já pescou com a gente
+                  </p>
                 </div>
-                <div className="relative w-full h-[400px]">
-                  <iframe
-                    src={`https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3000!2d${pacote.longitude}!3d${pacote.latitude}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1spt-BR!2sbr!4v1`}
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title={`Mapa - ${pacote.nome}`}
-                    className="absolute inset-0"
-                  />
-                </div>
-              </Card>
-            </div>
-          </section>
-        )}
+                <PackageTestimonials
+                  pacoteId={pacote.id}
+                  tipoPacote={pacote.tipo as 'pescaria' | 'completo' | 'personalizado'}
+                  maxItems={4}
+                />
+              </div>
 
-        {/* Depoimentos */}
-        <section className="py-16 bg-muted/30">
-          <div className="container max-w-7xl mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                O Que Nossos Clientes Dizem
-              </h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto">
-                Experiências reais de quem já viveu momentos inesquecíveis
-              </p>
+              <Separator />
+
+              {/* Perguntas Frequentes */}
+              <div className="space-y-4">
+                <h2 className="text-2xl font-bold text-foreground">Perguntas Frequentes</h2>
+                <PacoteFAQs pacoteId={pacote.id} />
+              </div>
+
+              {/* Compartilhar (embaixo do FAQ) */}
+              <ShareButtons
+                titulo={pacote.nome}
+                url={pageUrl}
+                descricao={`Pacote ${pacote.duracao} para ${pacote.pessoas} pessoa${pacote.pessoas > 1 ? 's' : ''}`}
+              />
             </div>
-            <PackageTestimonials 
-              pacoteId={pacote.id}
-              tipoPacote={pacote.tipo as 'pescaria' | 'completo' | 'personalizado'}
-              maxItems={4}
-            />
+
+            {/* Coluna Direita - Preço e Reserva Sticky */}
+            <div className="lg:col-span-1">
+              <PackagePricing
+                price={pacote.preco}
+                tier={tier}
+                installments={
+                  pacote.parcela_valor || pacote.parcelas_quantidade
+                    ? {
+                        count: pacote.parcelas_quantidade || 10,
+                        value:
+                          pacote.parcela_valor ||
+                          pacote.preco / (pacote.parcelas_quantidade || 10),
+                      }
+                    : undefined
+                }
+                discount={pacote.desconto_avista}
+                spotsLeft={pacote.vagas_disponiveis}
+                onReserveClick={handleReservarClick}
+                onWhatsAppClick={handleWhatsAppClick}
+              />
+            </div>
           </div>
         </section>
+      </main>
 
-        <section className="py-12">
-          <div className="container max-w-7xl mx-auto px-4">
-            <h2 className="text-3xl font-bold text-foreground mb-8 text-center">
-              Perguntas Frequentes
-            </h2>
-            <div className="max-w-3xl mx-auto">
-              <PacoteFAQs pacoteId={pacote.id} />
-            </div>
-          </div>
-        </section>
-
-        {/* Seção de Compartilhamento */}
-        <section className="py-8">
-          <div className="container max-w-4xl mx-auto px-4">
-            <ShareButtons
-              titulo={pacote.nome}
-              url={pageUrl}
-              descricao={`Pacote ${pacote.duracao} para ${pacote.pessoas} pessoas`}
-            />
-          </div>
-        </section>
-      </PackagePageLayout>
       {/* Propaganda / Patrocinado no final da página */}
       <AnunciosSection posicao="final_pacote_detalhes" />
       <Footer />
-    </>
+    </div>
   );
 };
 

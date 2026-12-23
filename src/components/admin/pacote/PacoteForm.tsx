@@ -39,32 +39,34 @@ const pacoteSchema = z.object({
   ativo: z.boolean(),
   popular: z.boolean(),
   destaque: z.boolean(),
-  parcelas_quantidade: z.number().min(1).max(12).optional(),
-  parcela_valor: z.number().min(0).optional(),
-  desconto_avista: z.number().min(0).max(100).optional(),
-  vagas_disponiveis: z.number().min(0).optional(),
-  tracking_code: z.string().optional(),
+  parcelas_quantidade: z.number().min(1).max(12).optional().nullable(),
+  parcela_valor: z.number().min(0).optional().nullable(),
+  desconto_avista: z.number().min(0).max(100).optional().nullable(),
+  vagas_disponiveis: z.number().min(0).optional().nullable(),
+  tracking_code: z.string().optional().nullable(),
   telefone_whatsapp: z
     .string()
     .optional()
+    .nullable()
     .or(z.literal(''))
     .refine(
       (val) => {
-        if (!val || val === '') return true;
-        // Validate phone number format (Brazilian format)
-        const phoneRegex = /^[1-9]{2}9?[0-9]{8}$/;
-        return phoneRegex.test(val.replace(/\D/g, ''));
+        if (!val || val.trim() === '') return true;
+        // Aceita DDD + número (10-11 dígitos) ou com DDI 55 (12-13 dígitos)
+        const digits = val.replace(/\D/g, '');
+        return /^(55)?[1-9]{2}9?[0-9]{8}$/.test(digits);
       },
       {
-        message: 'Formato inválido. Use apenas números (DDD + número)',
+        message: 'Formato inválido. Use DDD + número (ex: 38988320108 ou 5538988320108)',
       }
     ),
-  endereco_completo: z.string().optional(),
-  latitude: z.number().optional().or(z.string().transform((val) => val ? parseFloat(val) : undefined)),
-  longitude: z.number().optional().or(z.string().transform((val) => val ? parseFloat(val) : undefined)),
+  endereco_completo: z.string().optional().nullable(),
+  latitude: z.number().optional().nullable().or(z.string().transform((val) => (val ? parseFloat(val) : undefined))),
+  longitude: z.number().optional().nullable().or(z.string().transform((val) => (val ? parseFloat(val) : undefined))),
   video_youtube: z
     .string()
     .optional()
+    .nullable()
     .or(z.literal(''))
     .refine(
       (val) => {
@@ -314,9 +316,15 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
     }
   };
 
+  const onInvalid = (errors: any) => {
+    const firstKey = Object.keys(errors)[0];
+    const firstMsg = errors[firstKey]?.message || 'Verifique os campos obrigatórios em todas as abas.';
+    toast.error(`Não foi possível salvar: ${firstMsg}`);
+  };
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
         <Tabs defaultValue="basico" className="w-full">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="basico">Básico</TabsTrigger>
@@ -615,9 +623,9 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                     <div className="space-y-0.5">
-                      <FormLabel className="text-base">Ativo</FormLabel>
+                      <FormLabel className="text-base">Ativo no site</FormLabel>
                       <FormDescription>
-                        Pacote visível no site
+                        Desligue para pausar e ocultar este pacote do site
                       </FormDescription>
                     </div>
                     <FormControl>
