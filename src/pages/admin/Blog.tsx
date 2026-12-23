@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import DOMPurify from 'dompurify';
+import { sanitizeBlogHtml } from '@/lib/htmlUtils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -160,11 +160,7 @@ const AdminBlog = () => {
   };
 
   const previewHtml = useMemo(() => {
-    if (!previewPost?.conteudo) return '';
-    return DOMPurify.sanitize(previewPost.conteudo, {
-      ADD_TAGS: ['iframe'],
-      ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'loading', 'title', 'target', 'rel'],
-    });
+    return sanitizeBlogHtml(previewPost?.conteudo);
   }, [previewPost?.conteudo]);
 
   return (

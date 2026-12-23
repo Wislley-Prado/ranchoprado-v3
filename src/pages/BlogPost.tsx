@@ -12,7 +12,7 @@ import { Calendar, ArrowLeft, Tag } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { Skeleton } from '@/components/ui/skeleton';
-import DOMPurify from 'dompurify';
+import { sanitizeBlogHtml } from '@/lib/htmlUtils';
 import { SocialShareButtons } from '@/components/blog/SocialShareButtons';
 import { AutoShareButtons } from '@/components/blog/AutoShareButtons';
 import { PaidMediaBannerDisplay } from '@/components/blog/PaidMediaBannerDisplay';
@@ -20,19 +20,6 @@ import RelatedPosts from '@/components/blog/RelatedPosts';
 import RecentPostsCarousel from '@/components/blog/RecentPostsCarousel';
 import { AnunciosSection } from '@/components/AnunciosSection';
 import { getBlogPostCanonicalUrl, normalizeBlogSlug } from '@/lib/blogUrls';
-
-// Permitir iframes somente do YouTube (vídeos incorporados nos artigos)
-DOMPurify.addHook('uponSanitizeElement', (node, data) => {
-  if (data.tagName === 'iframe') {
-    const src = (node as Element).getAttribute('src') || '';
-    const isAllowedYoutube =
-      src.startsWith('https://www.youtube.com/embed/') ||
-      src.startsWith('https://www.youtube-nocookie.com/embed/');
-    if (!isAllowedYoutube) {
-      node.parentNode?.removeChild(node);
-    }
-  }
-});
 
 const BlogPost = () => {
   const { slug: rawSlug } = useParams<{ slug: string }>();
@@ -67,22 +54,9 @@ const BlogPost = () => {
 
   // View count removed - using Google Analytics for accurate tracking
 
-  // Sanitize HTML content (permitindo vídeos do YouTube via iframe seguro)
+  // Sanitize HTML content e normaliza embeds do YouTube (horizontais 16:9 e Shorts 9:16)
   const sanitizedContent = React.useMemo(() => {
-    if (!post?.conteudo) return '';
-    return DOMPurify.sanitize(post.conteudo, {
-      ADD_TAGS: ['iframe'],
-      ADD_ATTR: [
-        'allow',
-        'allowfullscreen',
-        'frameborder',
-        'loading',
-        'referrerpolicy',
-        'title',
-        'target',
-        'rel',
-      ],
-    });
+    return sanitizeBlogHtml(post?.conteudo);
   }, [post?.conteudo]);
 
   if (isLoading) {
