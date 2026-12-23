@@ -876,24 +876,20 @@ export type AdminBlogPost = Tables<'blog_posts'>;
 export const useAdminBlogPosts = () => {
   return useQuery(
     ['admin-blog-posts-cached'],
-    () => cachedQuery<AdminBlogPost[]>(
-      'admin_blog_posts',
-      TTL.ADMIN_STATS,
-      async () => {
-        const { data, error } = await supabase
-          .from('blog_posts')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (error) throw error;
-        return data || [];
-      }
-    ),
+    async () => {
+      const { data, error } = await supabase
+        .from('blog_posts')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data || []) as AdminBlogPost[];
+    },
     {
-      staleTime: TTL.ADMIN_STATS,
-      cacheTime: TTL.STATIC,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-      refetchOnMount: true,
+      staleTime: 0,
+      cacheTime: 60 * 1000,
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+      refetchOnMount: 'always',
       retry: 1,
     }
   );
@@ -1038,7 +1034,10 @@ export const useInvalidateCache = () => {
     },
     invalidateAdminBlog: () => {
       invalidateCacheByPrefix('admin_blog_posts');
+      invalidateCacheByPrefix('blog');
       queryClient.invalidateQueries(['admin-blog-posts-cached']);
+      queryClient.invalidateQueries(['blog-posts']);
+      queryClient.invalidateQueries(['blog-post']);
     },
     invalidateAdminPacotes: () => {
       invalidateCacheByPrefix('admin_pacotes');
