@@ -20,6 +20,7 @@ import {
   Copy,
   MessageCircle,
   Package,
+  HelpCircle,
 } from 'lucide-react';
 import { YouTubePlayer } from '@/components/YouTubePlayer';
 import { usePacoteAnalytics, dispararPixel } from '@/hooks/usePacoteAnalytics';
@@ -31,7 +32,6 @@ import { ImageGallery } from '@/components/ImageGallery';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
 import { usePacoteBySlug } from '@/hooks/useOptimizedData';
 import { ShareButtons } from '@/components/ShareButtons';
@@ -355,17 +355,21 @@ const PacoteDetalhes = () => {
               {/* Vídeo do Pacote */}
               {pacote.video_youtube && (
                 <Card className="overflow-hidden border shadow-sm">
-                  <div className="bg-gradient-to-r from-red-600 to-red-700 px-5 py-3.5 flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-white">
-                      <Play className="h-5 w-5 fill-white" />
-                      <h2 className="font-bold text-base sm:text-lg">Vídeo do Pacote</h2>
+                  <CardContent className="p-6 md:p-8 space-y-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                          <Play className="h-5 w-5 fill-current" />
+                        </div>
+                        <div>
+                          <h2 className="text-2xl font-bold text-foreground">Vídeo da Experiência</h2>
+                          <p className="text-sm text-muted-foreground">
+                            Assista um pouco do que te espera neste pacote
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <Badge className="bg-white/20 text-white border-0 hover:bg-white/25">
-                      Exclusivo
-                    </Badge>
-                  </div>
-                  <CardContent className="p-4 sm:p-6 bg-muted/10">
-                    <YouTubePlayer videoUrl={pacote.video_youtube} title={pacote.nome} />
+                    <YouTubePlayer videoUrl={pacote.video_youtube} title={pacote.nome} hideCaption />
                   </CardContent>
                 </Card>
               )}
@@ -450,27 +454,39 @@ const PacoteDetalhes = () => {
               )}
 
               {/* Depoimentos */}
-              <div className="space-y-4">
-                <div>
-                  <h2 className="text-2xl font-bold text-foreground">O que nossos clientes dizem</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Experiências reais de quem já pescou com a gente
-                  </p>
-                </div>
-                <PackageTestimonials
-                  pacoteId={pacote.id}
-                  tipoPacote={pacote.tipo as 'pescaria' | 'completo' | 'personalizado'}
-                  maxItems={4}
-                />
-              </div>
-
-              <Separator />
+              <Card className="border shadow-sm">
+                <CardContent className="p-6 md:p-8 space-y-5">
+                  <div>
+                    <h2 className="text-2xl font-bold text-foreground">O que nossos clientes dizem</h2>
+                    <p className="text-sm text-muted-foreground">
+                      Experiências reais de quem já pescou com a gente
+                    </p>
+                  </div>
+                  <PackageTestimonials
+                    pacoteId={pacote.id}
+                    tipoPacote={pacote.tipo as 'pescaria' | 'completo' | 'personalizado'}
+                    maxItems={4}
+                  />
+                </CardContent>
+              </Card>
 
               {/* Perguntas Frequentes */}
-              <div className="space-y-4">
-                <h2 className="text-2xl font-bold text-foreground">Perguntas Frequentes</h2>
-                <PacoteFAQs pacoteId={pacote.id} />
-              </div>
+              <Card className="border shadow-sm">
+                <CardContent className="p-6 md:p-8 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <HelpCircle className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-bold text-foreground">Perguntas Frequentes</h2>
+                      <p className="text-sm text-muted-foreground">
+                        Tire todas as suas dúvidas antes de reservar
+                      </p>
+                    </div>
+                  </div>
+                  <PacoteFAQs pacoteId={pacote.id} />
+                </CardContent>
+              </Card>
 
               {/* Compartilhar (embaixo do FAQ) */}
               <ShareButtons
