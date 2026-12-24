@@ -16,9 +16,12 @@ const HeroSection = () => {
 
 
 
-  const videoId = settings?.youtube_video_url 
-    ? extractYouTubeId(settings.youtube_video_url)
-    : 'cN_BspPR2gg';
+  const configuredVideoUrl =
+    settings?.youtube_video_url ||
+    settings?.youtube_institucional_url ||
+    settings?.youtube_live_url;
+  const videoId =
+    (configuredVideoUrl ? extractYouTubeId(configuredVideoUrl) : null) || 'cN_BspPR2gg';
   const temperature = weatherData?.current.temperature || 24;
   const damLevel = damData?.volume_util_percentual ? parseFloat(damData.volume_util_percentual).toFixed(1) : '86.0';
   const windSpeed = weatherData?.current.wind_speed || 12;
@@ -88,11 +91,16 @@ const HeroSection = () => {
                         aria-label="Reproduzir vídeo"
                       >
                         <img 
-                          src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
+                          src={`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
                           alt="Vídeo do Rio São Francisco"
                           className="w-full h-full object-cover"
                           loading="eager"
-                          /* fetchpriority handled natively by browser for eager images */
+                          onError={(e) => {
+                            if (!e.currentTarget.dataset.fallback) {
+                              e.currentTarget.dataset.fallback = '1';
+                              e.currentTarget.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                            }
+                          }}
                         />
                         <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
                           <div className="w-16 h-16 sm:w-20 sm:h-20 bg-red-600 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">

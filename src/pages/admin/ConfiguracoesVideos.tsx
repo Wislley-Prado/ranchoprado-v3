@@ -26,7 +26,11 @@ const ConfiguracoesVideos = () => {
       setVideoUrl(cleanUrl(settings.youtube_video_url));
       setInstitucionalUrl(cleanUrl(settings.youtube_institucional_url));
     }
-  }, [settings]);
+  }, [
+    settings?.youtube_live_url,
+    settings?.youtube_video_url,
+    settings?.youtube_institucional_url,
+  ]);
 
   const validateLiveUrl = (url: string) => {
     if (url && !isValidYouTubeUrl(url)) {
@@ -165,10 +169,10 @@ const ConfiguracoesVideos = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Film className="h-5 w-5" />
-              Vídeo Gravado
+              Vídeo Principal da Página Inicial (Vídeo Gravado)
             </CardTitle>
             <CardDescription>
-              URL do vídeo gravado do YouTube do Rio São Francisco
+              URL do vídeo principal exibido no destaque da página inicial do site
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

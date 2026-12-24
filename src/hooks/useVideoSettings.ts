@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -19,26 +20,33 @@ export const useVideoSettings = () => {
   const queryClient = useQueryClient();
   const { data: siteSettings, isLoading } = useSiteSettings();
 
-  // Extrair video settings dos site settings já carregados
-  const settings: VideoSettings | null = siteSettings ? {
-    youtube_live_url: siteSettings.youtube_live_url || null,
-    youtube_video_url: siteSettings.youtube_video_url || null,
-    youtube_institucional_url: siteSettings.youtube_institucional_url || null,
-  } : null;
+  // Memoizar objeto para evitar reset dos inputs em ConfiguracoesVideos a cada tecla digitada
+  const settings: VideoSettings | null = useMemo(() => {
+    if (!siteSettings) return null;
+    return {
+      youtube_live_url: siteSettings.youtube_live_url || null,
+      youtube_video_url: siteSettings.youtube_video_url || null,
+      youtube_institucional_url: siteSettings.youtube_institucional_url || null,
+    };
+  }, [
+    siteSettings?.youtube_live_url,
+    siteSettings?.youtube_video_url,
+    siteSettings?.youtube_institucional_url,
+  ]);
 
   const updateSettings = useMutation({
     mutationFn: async (newSettings: Partial<VideoSettings>) => {
       const { error } = await supabase
         .from('site_settings')
-        .update(newSettings)
-        .eq('id', SETTINGS_ID);
+        .upsert({ id: SETTINGS_ID, ...newSettings } as any, { onConflict: 'id' });
 
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       invalidateCacheByPrefix('site_settings');
-      queryClient.invalidateQueries({ queryKey: ['site-settings'] });
-      queryClient.invalidateQueries({ queryKey: ['video-settings'] });
+      queryClient.removeQueries(['site-settings']);
+      await queryClient.invalidateQueries(['site-settings']);
+      await queryClient.invalidateQueries(['video-settings']);
       toast.success('Configurações de vídeo atualizadas com sucesso!');
     },
     onError: (error) => {
@@ -51,7 +59,7 @@ export const useVideoSettings = () => {
     settings,
     isLoading,
     updateSettings: updateSettings.mutate,
-    isUpdating: updateSettings.isPending,
+    isUpdating: (updateSettings as any).isPending ?? updateSettings.isLoading,
   };
 };
 
