@@ -40,6 +40,9 @@ const Configuracoes = () => {
     custom_head_scripts: '',
     dam_webhook_url: '',
     autor_nome: '',
+    autor_cargo: '',
+    autor_bio: '',
+    autor_site_url: 'https://pradoaqui.com.br',
     autor_avatar_url: '',
     // Redes sociais
     facebook_url: '',
@@ -88,6 +91,9 @@ const Configuracoes = () => {
           custom_head_scripts: data.custom_head_scripts || '',
           dam_webhook_url: (data as any).dam_webhook_url || '',
           autor_nome: (data as any).autor_nome || '',
+          autor_cargo: (data as any).autor_cargo || '',
+          autor_bio: (data as any).autor_bio || '',
+          autor_site_url: (data as any).autor_site_url || 'https://pradoaqui.com.br',
           autor_avatar_url: (data as any).autor_avatar_url || '',
           facebook_url: (data as any).facebook_url || '',
           instagram_url: (data as any).instagram_url || '',
@@ -568,7 +574,7 @@ const Configuracoes = () => {
               <div className="flex gap-2">
                 <Input
                   id="autor_nome"
-                  placeholder="Ex: Wislley Prado"
+                  placeholder="Ex: Prado Aqui"
                   value={settings.autor_nome}
                   onChange={(e) => setSettings({ ...settings, autor_nome: e.target.value })}
                 />
@@ -578,8 +584,40 @@ const Configuracoes = () => {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Nome exibido ao lado do avatar em todos os artigos e cards do blog (se ficar vazio, exibe &quot;Rancho Prado&quot;).
+                Nome exibido ao lado do avatar em todos os artigos, cards do blog e na página oficial <code>/autor/prado-aqui</code>.
               </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="autor_cargo">Cargo / Especialidade (SEO E-E-A-T)</Label>
+                <Input
+                  id="autor_cargo"
+                  placeholder="Especialista em Pesca Esportiva & Turismo em Três Marias/MG"
+                  value={settings.autor_cargo}
+                  onChange={(e) => setSettings({ ...settings, autor_cargo: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="autor_site_url">Site Oficial do Autor (Backlink / SameAs)</Label>
+                <Input
+                  id="autor_site_url"
+                  placeholder="https://pradoaqui.com.br"
+                  value={settings.autor_site_url}
+                  onChange={(e) => setSettings({ ...settings, autor_site_url: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="autor_bio">Biografia Curta do Autor (exibida no final dos posts e na página /autor/prado-aqui)</Label>
+              <Textarea
+                id="autor_bio"
+                rows={3}
+                placeholder="Deixe vazio para usar a biografia completa padrão do Prado Aqui (Três Marias/MG, Rio São Francisco e Rio Paracatu)."
+                value={settings.autor_bio}
+                onChange={(e) => setSettings({ ...settings, autor_bio: e.target.value })}
+              />
             </div>
 
             <div className="pt-2 border-t">

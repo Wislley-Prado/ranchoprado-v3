@@ -37,6 +37,7 @@ const Sobre = React.lazy(() => import("./pages/Sobre"));
 const Contato = React.lazy(() => import("./pages/Contato"));
 const Blog = React.lazy(() => import("./pages/Blog"));
 const BlogPost = React.lazy(() => import("./pages/BlogPost"));
+const AutorPradoAqui = React.lazy(() => import("./pages/AutorPradoAqui"));
 
 // Lazy load - admin pages
 const AdminLogin = React.lazy(() => import("./pages/admin/Login"));
@@ -130,6 +131,9 @@ const App = () => {
                 <Route path="/contato" element={<Contato />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
+                <Route path="/autor/prado-aqui" element={<AutorPradoAqui />} />
+                <Route path="/autor" element={<Navigate to="/autor/prado-aqui" replace />} />
+                <Route path="/prado-aqui" element={<Navigate to="/autor/prado-aqui" replace />} />
                 <Route path="/pacote-vip" element={<PackageVip />} />
 
                 {/* Legacy Google Sites Redirects (preservam autoridade SEO / 0 erros 404) */}

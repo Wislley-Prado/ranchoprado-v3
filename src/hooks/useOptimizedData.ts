@@ -140,6 +140,9 @@ export interface SiteSettings {
   whatsapp_horario?: string;
   whatsapp_mensagens_rapidas?: Array<{ text: string; message: string }>;
   autor_nome?: string;
+  autor_cargo?: string;
+  autor_bio?: string;
+  autor_site_url?: string;
   autor_avatar_url?: string;
   // Redes sociais
   facebook_url?: string;

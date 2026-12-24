@@ -27,6 +27,11 @@ import { PublicationSettings } from './PublicationSettings';
 import { FormSection } from './FormSection';
 import { SocialMediaLinks } from './SocialMediaLinks';
 import { PaidMediaBanner } from './PaidMediaBanner';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { useSiteSettings } from '@/hooks/useOptimizedData';
+import { resolveAuthorProfile } from '@/lib/authorProfile';
+import { BadgeCheck, ExternalLink, Settings } from 'lucide-react';
 
 const blogFormSchema = z.object({
   titulo: z.string().min(1, 'Título é obrigatório'),
@@ -52,6 +57,9 @@ interface BlogFormProps {
 }
 
 export const BlogForm = ({ initialData, onSubmit, onCancel, isSubmitting }: BlogFormProps) => {
+  const { data: siteSettings } = useSiteSettings();
+  const author = resolveAuthorProfile(siteSettings);
+
   const form = useForm<BlogFormData>({
     resolver: zodResolver(blogFormSchema),
     defaultValues: {
@@ -291,6 +299,48 @@ export const BlogForm = ({ initialData, onSubmit, onCancel, isSubmitting }: Blog
               </FormItem>
             )}
           />
+        </FormSection>
+
+        <FormSection
+          title="Autor & SEO (E-E-A-T)"
+          description="Avatar e perfil do autor vinculados automaticamente a este artigo para autoridade no Google"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border bg-muted/30">
+            <div className="flex items-center gap-3.5">
+              <Avatar className="h-14 w-14 border-2 border-primary/25 bg-white">
+                <AvatarImage src={author.avatarUrl} alt={author.name} className="object-cover" />
+                <AvatarFallback className="font-bold">{author.initials}</AvatarFallback>
+              </Avatar>
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-foreground">{author.name}</span>
+                  <BadgeCheck className="w-4 h-4 text-emerald-600" />
+                  <Badge variant="secondary" className="text-[10px]">
+                    Schema Person + rel=&quot;author&quot;
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">{author.role}</p>
+                <p className="text-xs text-muted-foreground">
+                  Linkado para <code className="text-primary">{author.profilePath}</code> e{' '}
+                  <span className="underline">{author.externalSiteUrl}</span>
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant="outline" asChild>
+                <a href={author.profilePath} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                  Ver Página do Autor
+                </a>
+              </Button>
+              <Button type="button" size="sm" variant="outline" asChild>
+                <a href="/admin/configuracoes" target="_blank" rel="noopener noreferrer">
+                  <Settings className="w-3.5 h-3.5 mr-1.5" />
+                  Editar Avatar / Bio
+                </a>
+              </Button>
+            </div>
+          </div>
         </FormSection>
 
         <FormSection title="Publicação">

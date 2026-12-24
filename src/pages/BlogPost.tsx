@@ -8,9 +8,11 @@ import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Calendar, ArrowLeft, Tag } from 'lucide-react';
+import { Calendar, ArrowLeft, Tag, BadgeCheck, ExternalLink, BookOpen } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Card, CardContent } from '@/components/ui/card';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
+import { resolveAuthorProfile } from '@/lib/authorProfile';
 import { Skeleton } from '@/components/ui/skeleton';
 import { sanitizeBlogHtml } from '@/lib/htmlUtils';
 import { SocialShareButtons } from '@/components/blog/SocialShareButtons';
@@ -104,14 +106,10 @@ const BlogPost = () => {
   // Always use exact canonical production URL (preserves Google SEO ranking)
   const pageUrl = getBlogPostCanonicalUrl(post.slug);
   const ogImage = post.imagem_destaque || 'https://ranchoprado.com.br/og-image.png';
-  const customAuthorName = siteSettings?.autor_nome?.trim();
-  const authorName = customAuthorName || 'Rancho Prado';
-  const authorInitials = authorName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('') || 'RP';
+  const author = resolveAuthorProfile(siteSettings);
+  const authorImageAbsolute = author.avatarUrl.startsWith('http')
+    ? author.avatarUrl
+    : `https://ranchoprado.com.br${author.avatarUrl}`;
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -123,9 +121,11 @@ const BlogPost = () => {
     datePublished: post.data_publicacao || post.created_at,
     dateModified: post.updated_at || post.data_publicacao || post.created_at,
     author: {
-      '@type': customAuthorName ? 'Person' : 'Organization',
-      name: authorName,
-      url: 'https://ranchoprado.com.br',
+      '@type': 'Person',
+      name: author.name,
+      url: author.profileCanonicalUrl,
+      image: authorImageAbsolute,
+      sameAs: author.sameAs,
     },
     publisher: {
       '@type': 'Organization',
@@ -192,17 +192,25 @@ const BlogPost = () => {
                 })}
               </time>
             </div>
-            <div className="flex items-center gap-2">
-              <Avatar className="h-8 w-8 border border-border/60 bg-white">
+            <Link
+              to={author.profilePath}
+              rel="author"
+              className="flex items-center gap-2 group hover:text-primary transition-colors"
+              title={`Ver página do autor ${author.name}`}
+            >
+              <Avatar className="h-8 w-8 border border-border/60 bg-white group-hover:ring-2 group-hover:ring-primary/40 transition-all">
                 <AvatarImage
-                  src={siteSettings?.autor_avatar_url || siteSettings?.logo_url || '/logo-rancho-prado.png'}
-                  alt={authorName}
+                  src={author.avatarUrl}
+                  alt={author.name}
                   className="object-cover"
                 />
-                <AvatarFallback className="text-xs">{authorInitials}</AvatarFallback>
+                <AvatarFallback className="text-xs">{author.initials}</AvatarFallback>
               </Avatar>
-              <span className="font-medium text-foreground">{authorName}</span>
-            </div>
+              <span className="font-medium text-foreground group-hover:text-primary group-hover:underline underline-offset-4 flex items-center gap-1">
+                {author.name}
+                <BadgeCheck className="w-4 h-4 text-emerald-600" />
+              </span>
+            </Link>
           </div>
 
           {/* Featured Image */}
@@ -230,6 +238,49 @@ const BlogPost = () => {
             className="prose prose-lg max-w-none dark:prose-invert prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-li:text-foreground prose-a:text-primary hover:prose-a:text-primary/80"
             dangerouslySetInnerHTML={{ __html: sanitizedContent }}
           />
+
+          {/* Caixa de Autor (E-E-A-T / SEO) */}
+          <Card className="mt-10 border bg-muted/25">
+            <CardContent className="p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+              <Link to={author.profilePath} rel="author" className="flex-shrink-0 group">
+                <Avatar className="h-20 w-20 border-2 border-primary/25 bg-white shadow-sm group-hover:scale-105 transition-transform">
+                  <AvatarImage src={author.avatarUrl} alt={author.name} className="object-cover" />
+                  <AvatarFallback className="text-lg font-bold">{author.initials}</AvatarFallback>
+                </Avatar>
+              </Link>
+              <div className="flex-1 text-center sm:text-left space-y-2">
+                <div className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  Escrito e revisado por
+                </div>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                  <Link
+                    to={author.profilePath}
+                    rel="author"
+                    className="text-xl font-bold text-foreground hover:text-primary transition-colors"
+                  >
+                    {author.name}
+                  </Link>
+                  <BadgeCheck className="w-5 h-5 text-emerald-600" />
+                </div>
+                <p className="text-xs font-medium text-muted-foreground">{author.role}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{author.shortBio}</p>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-2">
+                  <Button size="sm" variant="default" asChild>
+                    <Link to={author.profilePath} rel="author">
+                      <BookOpen className="w-3.5 h-3.5 mr-1.5" />
+                      Ver página do autor e artigos
+                    </Link>
+                  </Button>
+                  <Button size="sm" variant="outline" asChild>
+                    <a href={author.externalSiteUrl} target="_blank" rel="noopener">
+                      <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                      Portal PradoAqui.com.br
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Paid Media Banner */}
           <PaidMediaBannerDisplay 
