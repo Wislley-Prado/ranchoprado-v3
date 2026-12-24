@@ -156,6 +156,46 @@ export function sanitizeBlogHtml(html?: string | null): string {
 }
 
 /**
+ * Garante que a tag <title> fique sempre abaixo de 70 caracteres (padrão ideal: <= 65)
+ * sem cortar palavras no meio, evitando truncamento no Google e Bing.
+ */
+export function formatSeoTitle(
+  baseTitle?: string | null,
+  suffix = 'Rancho Prado',
+  maxLen = 65
+): string {
+  const cleanBase = stripHtml(baseTitle || '').trim() || suffix;
+  if (!suffix || cleanBase.toLowerCase().includes(suffix.toLowerCase())) {
+    if (cleanBase.length <= maxLen) return cleanBase;
+  } else {
+    const withSuffix = `${cleanBase} | ${suffix}`;
+    if (withSuffix.length <= maxLen) return withSuffix;
+    if (cleanBase.length <= maxLen) return cleanBase;
+  }
+
+  const cut = cleanBase.slice(0, maxLen - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 25 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+/**
+ * Garante que a <meta name="description"> fique sempre entre 25 e 158 caracteres
+ * (padrão ideal do Google e Bing), limpa de HTML e sem cortar palavras no meio.
+ */
+export function formatSeoDescription(
+  text?: string | null,
+  fallback = 'Rancho Prado em Três Marias/MG: pesca no Rio São Francisco, ranchos exclusivos, pacotes e guias locais.',
+  maxLen = 155
+): string {
+  const clean = stripHtml(text || '').trim();
+  const source = clean.length >= 25 ? clean : fallback;
+  if (source.length <= maxLen) return source;
+  const cut = source.slice(0, maxLen - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 60 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+/**
  * Formata valor numérico em moeda brasileira (ex.: R$ 4.997,00).
  */
 export function formatBRL(value: number): string {

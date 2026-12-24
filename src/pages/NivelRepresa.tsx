@@ -40,12 +40,12 @@ const NivelRepresa = () => {
     : null;
 
   const pageTitle = volumePercent
-    ? `Nível da Represa de Três Marias Hoje (${volumePercent}) | Rio São Francisco - Rancho Prado`
-    : 'Nível da Represa de Três Marias Hoje em Tempo Real | Rio São Francisco - Rancho Prado';
+    ? `Nível da Represa de Três Marias Hoje (${volumePercent}) | Rancho Prado`
+    : 'Nível da Represa de Três Marias Hoje | Rancho Prado';
 
   const pageDescription = volumePercent && nivelMetros
-    ? `Acompanhe o nível da Represa de Três Marias hoje: ${nivelMetros} (${volumePercent} de volume útil), afluência, defluência, histórico diário, previsão do tempo e calendário lunar para pesca.`
-    : 'Consulte o nível da Represa de Três Marias hoje em tempo real: cota, volume útil (%), afluência, defluência CEMIG, histórico, clima e tábua lunar no Rio São Francisco.';
+    ? `Nível da Represa de Três Marias hoje: ${nivelMetros} (${volumePercent} útil), afluência, defluência CEMIG e histórico diário para pesca no São Francisco.`
+    : 'Consulte o nível da Represa de Três Marias hoje em tempo real: cota, volume útil (%), afluência, defluência CEMIG e histórico para pesca em MG.';
 
   const ogImage = settings?.og_image_url || '/og-image.png';
 

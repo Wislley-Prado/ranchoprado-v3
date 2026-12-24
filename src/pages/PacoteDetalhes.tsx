@@ -36,7 +36,7 @@ import { toast } from 'sonner';
 import { usePacoteBySlug } from '@/hooks/useOptimizedData';
 import { ShareButtons } from '@/components/ShareButtons';
 import { SITE_CONFIG } from '@/lib/constants';
-import { stripHtml } from '@/lib/htmlUtils';
+import { stripHtml, formatSeoTitle, formatSeoDescription } from '@/lib/htmlUtils';
 
 const TIPO_LABELS: Record<string, string> = {
   pescaria: 'Pacote de Pescaria',
@@ -181,15 +181,18 @@ const PacoteDetalhes = () => {
     pacote.imagens[0]?.url ||
     'https://ranchoprado.com.br/og-image.png';
   const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/pacote/${pacote.slug}`;
-  const metaDescription =
-    stripHtml(pacote.descricao).substring(0, 160) ||
-    `Pacote ${pacote.nome}. ${pacote.duracao} para ${pacote.pessoas} pessoa${pacote.pessoas > 1 ? 's' : ''}.`;
+  const seoTitle = formatSeoTitle(pacote.nome, 'Rancho Prado', 65);
+  const metaDescription = formatSeoDescription(
+    pacote.descricao,
+    `Pacote ${pacote.nome}: ${pacote.duracao} para ${pacote.pessoas} pessoa${pacote.pessoas > 1 ? 's' : ''} no Rio São Francisco em Três Marias/MG.`,
+    155
+  );
   const locationLabel = pacote.endereco_completo || 'Rio São Francisco • Três Marias/MG';
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Helmet>
-        <title>{pacote.nome} | Pacote de Pesca - Rancho Prado</title>
+        <title>{seoTitle}</title>
         <meta name="description" content={metaDescription} />
         <meta property="og:title" content={`${pacote.nome} | Rancho Prado`} />
         <meta property="og:description" content={metaDescription} />

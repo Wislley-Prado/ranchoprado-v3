@@ -48,12 +48,12 @@ const PrevisaoTempo = () => {
   const desc = weatherData?.current?.weather_description || null;
 
   const pageTitle = temp
-    ? `Previsão do Tempo em Três Marias Hoje (${temp}) | Condições Meteorológicas - Rancho Prado`
-    : 'Condições Meteorológicas e Previsão do Tempo em Três Marias/MG | Rancho Prado';
+    ? `Tempo em Três Marias Hoje (${temp}) | Clima - Rancho Prado`
+    : 'Previsão do Tempo em Três Marias/MG | Rancho Prado';
 
   const pageDescription = temp && desc
-    ? `Condições meteorológicas em Três Marias/MG hoje (${todayFormatted}): ${temp}, ${desc}. Acompanhe vento, pressão atmosférica, previsão 7 dias e índice para pesca no Rio São Francisco.`
-    : 'Dados meteorológicos em tempo real para Três Marias/MG: temperatura, vento, pressão, umidade, previsão de 7 dias e condições para pesca no Rio São Francisco.';
+    ? `Tempo em Três Marias/MG hoje: ${temp}, ${desc}. Acompanhe vento, pressão atmosférica, previsão 7 dias e condições de pesca no Rio São Francisco.`
+    : 'Previsão do tempo em Três Marias/MG em tempo real: temperatura, vento, pressão, umidade, previsão 7 dias e condições para pesca no Rio São Francisco.';
 
   const ogImage = settings?.og_image_url || '/og-image.png';
 

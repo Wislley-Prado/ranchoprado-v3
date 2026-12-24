@@ -125,8 +125,8 @@ const Blog = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Helmet>
-        <title>Blog Rancho Prado | Dicas de Pesca no Rio São Francisco e Três Marias</title>
-        <meta name="description" content="Dicas, guias, novidades e informações sobre pesca no Rio São Francisco em Três Marias/MG. Aprenda técnicas, iscas, melhores épocas e notícias da região." />
+        <title>Blog Rancho Prado | Dicas de Pesca em Três Marias/MG</title>
+        <meta name="description" content="Guias e dicas de pesca no Rio São Francisco e Represa de Três Marias/MG: espécies, iscas, piracema, cachoeiras e turismo local." />
         <meta name="keywords" content="blog pesca Rio São Francisco, dicas de pesca Três Marias, pesca dourado surubim curimba, turismo Três Marias MG, Rancho Prado" />
         <link rel="canonical" href={BLOG_PAGE_URL} />
         <meta property="og:type" content="website" />

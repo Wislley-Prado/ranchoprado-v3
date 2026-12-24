@@ -127,7 +127,7 @@ const Ranchos = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Helmet>
-        <title>Ranchos para Aluguel em Três Marias | Rio São Francisco - Rancho Prado</title>
+        <title>Ranchos para Aluguel em Três Marias/MG | Rancho Prado</title>
         <meta
           name="description"
           content="Alugue ranchos exclusivos às margens do Rio São Francisco e da Represa de Três Marias/MG. Estrutura completa para pescaria esportiva, famílias e grupos."

@@ -14,7 +14,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { resolveAuthorProfile } from '@/lib/authorProfile';
 import { Skeleton } from '@/components/ui/skeleton';
-import { sanitizeBlogHtml } from '@/lib/htmlUtils';
+import { sanitizeBlogHtml, formatSeoTitle, formatSeoDescription } from '@/lib/htmlUtils';
 import { SocialShareButtons } from '@/components/blog/SocialShareButtons';
 import { AutoShareButtons } from '@/components/blog/AutoShareButtons';
 import { PaidMediaBannerDisplay } from '@/components/blog/PaidMediaBannerDisplay';
@@ -138,13 +138,16 @@ const BlogPost = () => {
     inLanguage: 'pt-BR',
   };
 
+  const seoTitle = formatSeoTitle(post.titulo, 'Rancho Prado', 65);
+  const seoDescription = formatSeoDescription(post.resumo, `${post.titulo} — Guia completo no Blog Rancho Prado em Três Marias/MG.`, 155);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Helmet>
-        <title>{post.titulo} | Blog Rancho Prado</title>
-        <meta name="description" content={post.resumo || post.titulo} />
+        <title>{seoTitle}</title>
+        <meta name="description" content={seoDescription} />
         <meta property="og:title" content={post.titulo} />
-        <meta property="og:description" content={post.resumo || post.titulo} />
+        <meta property="og:description" content={seoDescription} />
         <meta property="og:image" content={ogImage} />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:type" content="article" />

@@ -46,11 +46,11 @@ const CalendarioLunar = () => {
   const currentIllumination = lunarData?.currentPhase?.illumination;
 
   const pageTitle = currentPhase
-    ? `Lua de Hoje: Lua ${currentPhase} (${currentIllumination}%) | Calendário Lunar para Pesca - Rancho Prado`
-    : 'Lua de Hoje e Calendário Lunar para Pesca | Rio São Francisco - Rancho Prado';
+    ? `Lua de Hoje: ${currentPhase} (${currentIllumination}%) | Pesca Três Marias`
+    : 'Lua de Hoje e Calendário Lunar para Pesca | Rancho Prado';
 
   const pageDescription = currentPhase
-    ? `Lua de hoje (${todayFormatted}): Lua ${currentPhase} com ${currentIllumination}% de iluminação. Confira as próximas fases lunares e os melhores horários para pesca em Três Marias/MG.`
+    ? `Lua de hoje: Lua ${currentPhase} (${currentIllumination}%). Veja as próximas fases lunares e melhores horários solunares para pesca em Três Marias/MG.`
     : 'Veja a Lua de Hoje, próximas fases da lua e os melhores horários solunares para pesca no Rio São Francisco e Represa de Três Marias/MG.';
 
   const ogImage = settings?.og_image_url || '/og-image.png';

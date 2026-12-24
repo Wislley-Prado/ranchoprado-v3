@@ -92,8 +92,8 @@ const AutorPradoAqui = () => {
     return posts.filter((p) => p.categoria === selectedCategory);
   }, [posts, selectedCategory]);
 
-  const pageTitle = `${author.name} — Autor e Especialista em Pesca em Três Marias/MG | Rancho Prado`;
-  const metaDescription = `Conheça ${author.name}, autor e editor dos artigos do Rancho Prado. Especialista em pesca esportiva no Rio São Francisco, Represa de Três Marias, Rio Paracatu, ranchos e roteiros em MG.`;
+  const pageTitle = `${author.name} | Autor e Guia de Pesca — Rancho Prado`;
+  const metaDescription = `Conheça ${author.name}, autor dos artigos do Rancho Prado. Dicas de pesca no Rio São Francisco, Represa de Três Marias, ranchos e turismo em MG.`;
 
   const profileJsonLd = {
     '@context': 'https://schema.org',
