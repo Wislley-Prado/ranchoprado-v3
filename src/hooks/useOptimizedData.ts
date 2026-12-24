@@ -68,6 +68,7 @@ export interface PacoteWithImages {
   endereco_completo?: string;
   latitude?: number;
   longitude?: number;
+  garantias?: string[] | null;
   imagens: Array<{
     id: string;
     url: string;
@@ -376,6 +377,7 @@ export const usePacotes = (onlyActive = true) => {
           tipo: pacote.tipo,
           caracteristicas: pacote.caracteristicas || [],
           inclusos: pacote.inclusos || [],
+          garantias: (pacote as any).garantias ?? null,
           ativo: pacote.ativo,
           popular: pacote.popular,
           destaque: pacote.destaque,
@@ -461,6 +463,7 @@ export const usePacoteBySlug = (slug: string | undefined) => {
           tipo: data.tipo,
           caracteristicas: data.caracteristicas || [],
           inclusos: data.inclusos || [],
+          garantias: (data as any).garantias ?? null,
           ativo: data.ativo,
           popular: data.popular,
           destaque: data.destaque,

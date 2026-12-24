@@ -64,6 +64,7 @@ const PacoteDetalhes = () => {
       tipo: pacoteData.tipo || 'pescaria',
       caracteristicas: pacoteData.caracteristicas || [],
       inclusos: pacoteData.inclusos || [],
+      garantias: pacoteData.garantias ?? null,
       ativo: pacoteData.ativo,
       popular: pacoteData.popular,
       destaque: pacoteData.destaque,
@@ -513,6 +514,7 @@ const PacoteDetalhes = () => {
                 }
                 discount={pacote.desconto_avista}
                 spotsLeft={pacote.vagas_disponiveis}
+                guarantees={pacote.garantias}
                 onReserveClick={handleReservarClick}
                 onWhatsAppClick={handleWhatsAppClick}
               />

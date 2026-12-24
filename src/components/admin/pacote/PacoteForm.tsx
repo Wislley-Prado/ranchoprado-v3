@@ -24,6 +24,7 @@ import { YouTubePreview } from '@/components/YouTubePlayer';
 import { RichTextEditor } from '@/components/admin/blog/RichTextEditor';
 import { CoordenadasHelper } from './CoordenadasHelper';
 import { supabase } from '@/integrations/supabase/client';
+import { DEFAULT_PACKAGE_GUARANTEES } from '@/components/packages/PackagePricing';
 import { toast } from 'sonner';
 import { Loader2, Plus, X } from 'lucide-react';
 
@@ -105,6 +106,9 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
   const [novaCaracteristica, setNovaCaracteristica] = useState('');
   const [inclusos, setInclusos] = useState<string[]>(pacote?.inclusos || []);
   const [novoIncluso, setNovoIncluso] = useState('');
+  const [garantias, setGarantias] = useState<string[]>(
+    Array.isArray(pacote?.garantias) ? pacote.garantias : [...DEFAULT_PACKAGE_GUARANTEES]
+  );
 
   const form = useForm<PacoteFormData>({
     resolver: zodResolver(pacoteSchema),
@@ -282,6 +286,7 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
         longitude: data.longitude || null,
         caracteristicas,
         inclusos,
+        garantias: garantias.map((g) => g.trim()).filter(Boolean),
       };
 
       if (pacote) {
@@ -536,6 +541,61 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
                   </div>
                 </div>
               )}
+
+              {/* Dizeres / Garantias abaixo do botão Reservar */}
+              <div className="mt-5 pt-4 border-t border-green-200 dark:border-green-800 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <Label className="text-sm font-semibold text-foreground">
+                      Dizeres / Garantias abaixo do botão de reserva
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      Edite, remova ou adicione os textos exibidos no rodapé do card de preço deste pacote
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setGarantias([...garantias, ''])}
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Adicionar frase
+                  </Button>
+                </div>
+
+                {garantias.length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    Nenhuma frase adicionada (o bloco ficará oculto no card de preço).
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {garantias.map((frase, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <Input
+                          value={frase}
+                          placeholder="Ex: Atendimento direto com a equipe local"
+                          className="bg-background"
+                          onChange={(e) => {
+                            const updated = [...garantias];
+                            updated[index] = e.target.value;
+                            setGarantias(updated);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          title="Remover frase"
+                          onClick={() => setGarantias(garantias.filter((_, i) => i !== index))}
+                        >
+                          <X className="w-4 h-4 text-destructive" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
