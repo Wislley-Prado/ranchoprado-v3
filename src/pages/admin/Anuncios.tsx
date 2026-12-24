@@ -4,16 +4,30 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Pencil, Trash, Search, Eye, EyeOff, Star, BarChart } from 'lucide-react';
+import {
+  Plus,
+  Pencil,
+  Trash,
+  Search,
+  Eye,
+  EyeOff,
+  Star,
+  BarChart,
+  Copy,
+  Loader2,
+  CheckSquare,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -24,24 +38,43 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { getAdPositionLabel } from '@/lib/adPositions';
+import { AD_POSITIONS, getAdPositionLabel, PAGE_BOTTOM_POSITIONS } from '@/lib/adPositions';
 import { invalidateCacheByPrefix } from '@/lib/cacheService';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface Anuncio {
   id: string;
   titulo: string;
+  subtitulo: string | null;
+  descricao: string | null;
+  imagem_url: string | null;
+  link_url: string | null;
+  texto_botao: string | null;
   tipo: string;
   posicao: string;
   ativo: boolean;
   destaque: boolean;
+  ordem: number;
+  duracao_exibicao: number | null;
   visualizacoes: number;
   cliques: number;
   data_inicio: string | null;
   data_fim: string | null;
+  imovel_preco: number | null;
+  imovel_area: number | null;
+  imovel_unidade_area: string | null;
+  imovel_localizacao: string | null;
   created_at: string;
 }
 
@@ -53,6 +86,13 @@ export default function Anuncios() {
   const [searchTerm, setSearchTerm] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
+  // Estado do modal de duplicação rápida
+  const [duplicateSource, setDuplicateSource] = useState<Anuncio | null>(null);
+  const [duplicateTitle, setDuplicateTitle] = useState('');
+  const [selectedPositions, setSelectedPositions] = useState<string[]>([]);
+  const [duplicateActive, setDuplicateActive] = useState(true);
+  const [isDuplicating, setIsDuplicating] = useState(false);
+
   useEffect(() => {
     fetchAnuncios();
   }, []);
@@ -62,10 +102,10 @@ export default function Anuncios() {
       const { data, error } = await supabase
         .from('anuncios')
         .select('*')
-        .order('ordem', { ascending: true });
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setAnuncios(data || []);
+      setAnuncios((data || []) as Anuncio[]);
     } catch (error) {
       console.error('Erro ao buscar anúncios:', error);
       toast.error('Erro ao carregar anúncios');
@@ -74,14 +114,76 @@ export default function Anuncios() {
     }
   };
 
+  const openDuplicateModal = (anuncio: Anuncio) => {
+    setDuplicateSource(anuncio);
+    setDuplicateTitle(anuncio.titulo);
+    setSelectedPositions([]);
+    setDuplicateActive(true);
+  };
+
+  const togglePosition = (pos: string) => {
+    setSelectedPositions((prev) =>
+      prev.includes(pos) ? prev.filter((p) => p !== pos) : [...prev, pos]
+    );
+  };
+
+  const handleDuplicate = async () => {
+    if (!duplicateSource) return;
+    if (selectedPositions.length === 0) {
+      toast.error('Selecione pelo menos uma posição para duplicar o anúncio');
+      return;
+    }
+
+    setIsDuplicating(true);
+    try {
+      const rows = selectedPositions.map((posicao) => ({
+        titulo: duplicateTitle.trim() || duplicateSource.titulo,
+        subtitulo: duplicateSource.subtitulo,
+        descricao: duplicateSource.descricao,
+        imagem_url: duplicateSource.imagem_url,
+        link_url: duplicateSource.link_url,
+        texto_botao: duplicateSource.texto_botao,
+        tipo: duplicateSource.tipo,
+        posicao,
+        ativo: duplicateActive,
+        destaque: duplicateSource.destaque,
+        ordem: duplicateSource.ordem ?? 0,
+        duracao_exibicao: duplicateSource.duracao_exibicao ?? 8,
+        visualizacoes: 0,
+        cliques: 0,
+        data_inicio: duplicateSource.data_inicio,
+        data_fim: duplicateSource.data_fim,
+        imovel_preco: duplicateSource.imovel_preco,
+        imovel_area: duplicateSource.imovel_area,
+        imovel_unidade_area: duplicateSource.imovel_unidade_area,
+        imovel_localizacao: duplicateSource.imovel_localizacao,
+      }));
+
+      const { error } = await supabase.from('anuncios').insert(rows as any);
+      if (error) throw error;
+
+      invalidateCacheByPrefix('anuncios');
+      queryClient.invalidateQueries(['anuncios']);
+      toast.success(
+        selectedPositions.length === 1
+          ? 'Anúncio duplicado com sucesso!'
+          : `Anúncio duplicado em ${selectedPositions.length} posições com sucesso!`
+      );
+      setDuplicateSource(null);
+      fetchAnuncios();
+    } catch (error: any) {
+      console.error('Erro ao duplicar anúncio:', error);
+      toast.error(error?.message || 'Erro ao duplicar anúncio');
+    } finally {
+      setIsDuplicating(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!deleteId) return;
 
     try {
-      const { error } = await supabase
-        .from('anuncios')
-        .delete()
-        .eq('id', deleteId);
+      const { error } = await supabase.from('anuncios').delete().eq('id', deleteId);
 
       if (error) throw error;
 
@@ -120,7 +222,7 @@ export default function Anuncios() {
     const tipos: Record<string, string> = {
       banner_principal: 'Banner Principal',
       card_secundario: 'Card Secundário',
-      full_width: 'Largura Total'
+      full_width: 'Largura Total',
     };
     return tipos[tipo] || tipo;
   };
@@ -135,13 +237,17 @@ export default function Anuncios() {
     return true;
   };
 
-  const filteredAnuncios = anuncios.filter(a =>
-    a.titulo.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredAnuncios = anuncios.filter((a) =>
+    a.titulo.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    getPosicaoLabel(a.posicao).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const totalCliques = anuncios.reduce((acc, a) => acc + a.cliques, 0);
   const totalVisualizacoes = anuncios.reduce((acc, a) => acc + a.visualizacoes, 0);
   const ctr = totalVisualizacoes > 0 ? ((totalCliques / totalVisualizacoes) * 100).toFixed(2) : '0';
+
+  const homePositions = AD_POSITIONS.filter((p) => p.group === 'Home e Geral');
+  const bottomPositions = AD_POSITIONS.filter((p) => p.group === 'Final de Cada Página');
 
   if (loading) {
     return <div className="p-8">Carregando...</div>;
@@ -154,7 +260,7 @@ export default function Anuncios() {
         <div>
           <h1 className="text-3xl font-bold text-foreground">Anúncios</h1>
           <p className="text-muted-foreground mt-1">
-            Gerencie banners e anúncios exibidos no site
+            Gerencie banners, patrocinados e duplique rapidamente para qualquer página do site
           </p>
         </div>
         <Button onClick={() => navigate('/admin/anuncios/novo')}>
@@ -175,7 +281,7 @@ export default function Anuncios() {
           <CardHeader className="pb-3">
             <CardDescription>Ativos</CardDescription>
             <CardTitle className="text-3xl">
-              {anuncios.filter(a => isAtivo(a)).length}
+              {anuncios.filter((a) => isAtivo(a)).length}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -203,7 +309,7 @@ export default function Anuncios() {
         </CardHeader>
         <CardContent>
           <Input
-            placeholder="Buscar por título..."
+            placeholder="Buscar por título ou posição..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="max-w-md"
@@ -216,10 +322,10 @@ export default function Anuncios() {
         <CardHeader>
           <CardTitle>Lista de Anúncios</CardTitle>
           <CardDescription>
-            {filteredAnuncios.length} anúncio(s) encontrado(s)
+            {filteredAnuncios.length} anúncio(s) encontrado(s) — clique no ícone de duplicar para replicar em outras páginas
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -236,10 +342,21 @@ export default function Anuncios() {
               {filteredAnuncios.map((anuncio) => (
                 <TableRow key={anuncio.id}>
                   <TableCell className="font-medium">
-                    {anuncio.titulo}
-                    {anuncio.destaque && (
-                      <Star className="w-4 h-4 inline ml-2 text-yellow-500 fill-yellow-500" />
-                    )}
+                    <div className="flex items-center gap-3">
+                      {anuncio.imagem_url && (
+                        <img
+                          src={anuncio.imagem_url}
+                          alt={anuncio.titulo}
+                          className="w-12 h-10 rounded object-cover border flex-shrink-0"
+                        />
+                      )}
+                      <div>
+                        <span>{anuncio.titulo}</span>
+                        {anuncio.destaque && (
+                          <Star className="w-4 h-4 inline ml-1.5 text-yellow-500 fill-yellow-500" />
+                        )}
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline">{getTipoLabel(anuncio.tipo)}</Badge>
@@ -248,10 +365,14 @@ export default function Anuncios() {
                   <TableCell>
                     <div className="text-xs">
                       {anuncio.data_inicio && (
-                        <div>Início: {format(new Date(anuncio.data_inicio), 'dd/MM/yyyy', { locale: ptBR })}</div>
+                        <div>
+                          Início: {format(new Date(anuncio.data_inicio), 'dd/MM/yyyy', { locale: ptBR })}
+                        </div>
                       )}
                       {anuncio.data_fim && (
-                        <div>Fim: {format(new Date(anuncio.data_fim), 'dd/MM/yyyy', { locale: ptBR })}</div>
+                        <div>
+                          Fim: {format(new Date(anuncio.data_fim), 'dd/MM/yyyy', { locale: ptBR })}
+                        </div>
                       )}
                       {!anuncio.data_inicio && !anuncio.data_fim && (
                         <span className="text-muted-foreground">Permanente</span>
@@ -276,7 +397,17 @@ export default function Anuncios() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1.5"
+                        onClick={() => openDuplicateModal(anuncio)}
+                        title="Duplicar para outras posições do site"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Duplicar</span>
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -293,6 +424,7 @@ export default function Anuncios() {
                         variant="ghost"
                         size="icon"
                         onClick={() => navigate(`/admin/anuncios/editar/${anuncio.id}`)}
+                        title="Editar"
                       >
                         <Pencil className="w-4 h-4" />
                       </Button>
@@ -300,8 +432,9 @@ export default function Anuncios() {
                         variant="ghost"
                         size="icon"
                         onClick={() => setDeleteId(anuncio.id)}
+                        title="Excluir"
                       >
-                        <Trash className="w-4 h-4" />
+                        <Trash className="w-4 h-4 text-destructive" />
                       </Button>
                     </div>
                   </TableCell>
@@ -317,6 +450,198 @@ export default function Anuncios() {
           )}
         </CardContent>
       </Card>
+
+      {/* Modal de Duplicação para Múltiplas Posições */}
+      <Dialog
+        open={!!duplicateSource}
+        onOpenChange={(open) => !open && !isDuplicating && setDuplicateSource(null)}
+      >
+        <DialogContent className="max-w-2xl max-h-[88vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Copy className="w-5 h-5 text-primary" />
+              Duplicar Anúncio para Outras Posições
+            </DialogTitle>
+            <DialogDescription>
+              Escolha em quais locais do site deseja copiar este anúncio (mantendo imagem, link, textos e período).
+            </DialogDescription>
+          </DialogHeader>
+
+          {duplicateSource && (
+            <div className="flex-1 overflow-y-auto space-y-5 pr-1 py-2">
+              {/* Preview compacto do anúncio */}
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/40 border">
+                {duplicateSource.imagem_url && (
+                  <img
+                    src={duplicateSource.imagem_url}
+                    alt={duplicateSource.titulo}
+                    className="w-16 h-12 rounded object-cover border flex-shrink-0"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-muted-foreground">
+                    Original em: <strong>{getPosicaoLabel(duplicateSource.posicao)}</strong>
+                  </p>
+                  <p className="text-sm font-medium truncate">{duplicateSource.titulo}</p>
+                </div>
+              </div>
+
+              {/* Título das cópias */}
+              <div className="space-y-1.5">
+                <Label htmlFor="dup-title">Título das cópias</Label>
+                <Input
+                  id="dup-title"
+                  value={duplicateTitle}
+                  onChange={(e) => setDuplicateTitle(e.target.value)}
+                  placeholder="Título do anúncio duplicado"
+                />
+              </div>
+
+              {/* Atalhos rápidos */}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    setSelectedPositions(
+                      Array.from(PAGE_BOTTOM_POSITIONS).filter((p) => p !== duplicateSource.posicao)
+                    )
+                  }
+                >
+                  <CheckSquare className="w-3.5 h-3.5 mr-1.5" />
+                  Todos os finais de página
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    setSelectedPositions(['topo', 'meio', 'rodape'].filter((p) => p !== duplicateSource.posicao))
+                  }
+                >
+                  Home (Topo / Meio / Rodapé)
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setSelectedPositions([])}
+                >
+                  Limpar seleção
+                </Button>
+              </div>
+
+              {/* Grupo: Home e Geral */}
+              <div className="space-y-2.5">
+                <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Home e Geral
+                </Label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {homePositions.map((pos) => {
+                    const checked = selectedPositions.includes(pos.value);
+                    const isCurrent = duplicateSource.posicao === pos.value;
+                    return (
+                      <label
+                        key={pos.value}
+                        className={`flex items-center gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-colors ${
+                          checked
+                            ? 'border-primary bg-primary/5'
+                            : 'border-border hover:bg-muted/40'
+                        }`}
+                      >
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={() => togglePosition(pos.value)}
+                        />
+                        <span className="text-sm flex-1 leading-snug">{pos.label}</span>
+                        {isCurrent && (
+                          <Badge variant="secondary" className="text-[10px]">
+                            atual
+                          </Badge>
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Grupo: Final de Cada Página */}
+              <div className="space-y-2.5">
+                <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Final de Cada Página
+                </Label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {bottomPositions.map((pos) => {
+                    const checked = selectedPositions.includes(pos.value);
+                    const isCurrent = duplicateSource.posicao === pos.value;
+                    return (
+                      <label
+                        key={pos.value}
+                        className={`flex items-center gap-2.5 p-2.5 rounded-lg border cursor-pointer transition-colors ${
+                          checked
+                            ? 'border-primary bg-primary/5'
+                            : 'border-border hover:bg-muted/40'
+                        }`}
+                      >
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={() => togglePosition(pos.value)}
+                        />
+                        <span className="text-sm flex-1 leading-snug">{pos.label}</span>
+                        {isCurrent && (
+                          <Badge variant="secondary" className="text-[10px]">
+                            atual
+                          </Badge>
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Dica: se marcar <strong>Final de TODAS as Páginas (Global)</strong>, 1 único anúncio já aparece no rodapé de todo o site. Para medir cliques separados por página, marque as páginas específicas desejadas.
+                </p>
+              </div>
+
+              {/* Criar já ativo */}
+              <label className="flex items-center gap-2.5 pt-2 border-t cursor-pointer">
+                <Checkbox
+                  checked={duplicateActive}
+                  onCheckedChange={(v) => setDuplicateActive(v === true)}
+                />
+                <span className="text-sm font-medium">Já criar ativo e visível no site</span>
+              </label>
+            </div>
+          )}
+
+          <DialogFooter className="border-t pt-4 gap-2">
+            <Button
+              variant="outline"
+              disabled={isDuplicating}
+              onClick={() => setDuplicateSource(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              disabled={isDuplicating || selectedPositions.length === 0}
+              onClick={handleDuplicate}
+            >
+              {isDuplicating ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Duplicando...
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4 mr-2" />
+                  Duplicar em {selectedPositions.length}{' '}
+                  {selectedPositions.length === 1 ? 'posição' : 'posições'}
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Dialog */}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
