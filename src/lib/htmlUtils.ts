@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import { detectAllowedEmbedType } from './embedUtils';
 
 /**
  * Converte HTML rico em texto puro limpo para cards, resumos e meta descriptions.
@@ -36,6 +37,10 @@ export function sanitizeRichHtml(html?: string | null): string {
       .join('');
   }
 
+  if (/<iframe/i.test(html)) {
+    return sanitizeBlogHtml(html);
+  }
+
   return DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     ADD_ATTR: ['target', 'rel'],
@@ -43,9 +48,9 @@ export function sanitizeRichHtml(html?: string | null): string {
 }
 
 /**
- * Sanitiza HTML de artigos do blog preservando iframes do YouTube e
- * normalizando automaticamente vídeos horizontais (16:9) e Shorts verticais (9:16)
- * para nunca quebrarem o layout com padding-bottom gigante.
+ * Sanitiza HTML de artigos e descrições preservando iframes confiáveis
+ * (YouTube normal 16:9, YouTube Shorts 9:16, Instagram, TikTok e Google Maps)
+ * e enquadrando automaticamente cada mídia com visual limpo e responsivo.
  */
 export function sanitizeBlogHtml(html?: string | null): string {
   if (!html) return '';
@@ -63,6 +68,9 @@ export function sanitizeBlogHtml(html?: string | null): string {
       'rel',
       'style',
       'class',
+      'data-embed-type',
+      'data-embed-url',
+      'data-embed-title',
     ],
   });
 
@@ -76,35 +84,41 @@ export function sanitizeBlogHtml(html?: string | null): string {
 
     for (const iframe of iframes) {
       const src = iframe.getAttribute('src') || '';
-      const isAllowedYoutube =
-        src.startsWith('https://www.youtube.com/embed/') ||
-        src.startsWith('https://www.youtube-nocookie.com/embed/');
+      const parent = iframe.parentElement;
+      const parentStyle = (parent?.getAttribute('style') || '').toLowerCase();
+      const parentClass = (parent?.getAttribute('class') || '').toLowerCase();
+      const parentEmbedType = parent?.getAttribute('data-embed-type') || '';
+      const parentEmbedUrl = parent?.getAttribute('data-embed-url') || '';
+      const parentEmbedTitle = parent?.getAttribute('data-embed-title') || '';
+      const iframeStyle = (iframe.getAttribute('style') || '').toLowerCase();
 
-      if (!isAllowedYoutube) {
+      const embedType = detectAllowedEmbedType(src, parentEmbedType);
+      if (!embedType) {
         iframe.remove();
         continue;
       }
 
       const idMatch = src.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
       const videoId = idMatch?.[1] || '';
-
-      const parent = iframe.parentElement;
-      const parentStyle = (parent?.getAttribute('style') || '').toLowerCase();
-      const parentClass = (parent?.getAttribute('class') || '').toLowerCase();
-      const iframeStyle = (iframe.getAttribute('style') || '').toLowerCase();
       const hasShortsLink =
         !!videoId && sanitized.toLowerCase().includes(`youtube.com/shorts/${videoId.toLowerCase()}`);
 
-      const isVerticalShort =
-        hasShortsLink ||
-        /padding-bottom\s*:\s*1\d\d/.test(parentStyle) ||
-        /max-width\s*:\s*(3\d\d|4\d\d)px/.test(parentStyle) ||
-        parentClass.includes('9/16') ||
-        iframeStyle.includes('9/16');
+      const resolvedType =
+        embedType === 'youtube' &&
+        (hasShortsLink ||
+          /padding-bottom\s*:\s*1\d\d/.test(parentStyle) ||
+          /max-width\s*:\s*(3\d\d|4\d\d)px/.test(parentStyle) ||
+          parentClass.includes('9/16') ||
+          iframeStyle.includes('9/16'))
+          ? 'youtube-shorts'
+          : embedType;
+
+      const cleanTitle =
+        parentEmbedTitle || iframe.getAttribute('title') || 'Mídia incorporada';
 
       const cleanIframe = doc.createElement('iframe');
       cleanIframe.setAttribute('src', src);
-      cleanIframe.setAttribute('title', iframe.getAttribute('title') || 'Vídeo do YouTube');
+      cleanIframe.setAttribute('title', cleanTitle);
       cleanIframe.setAttribute('class', 'w-full h-full border-0');
       cleanIframe.setAttribute(
         'allow',
@@ -112,9 +126,11 @@ export function sanitizeBlogHtml(html?: string | null): string {
       );
       cleanIframe.setAttribute('allowfullscreen', '');
       cleanIframe.setAttribute('loading', 'lazy');
+      cleanIframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
 
       const outer = doc.createElement('div');
-      if (isVerticalShort) {
+
+      if (resolvedType === 'youtube-shorts') {
         outer.setAttribute(
           'class',
           'not-prose my-8 rounded-2xl bg-slate-950 p-4 sm:p-6 flex justify-center shadow-lg border border-border/50'
@@ -126,21 +142,83 @@ export function sanitizeBlogHtml(html?: string | null): string {
         );
         inner.appendChild(cleanIframe);
         outer.appendChild(inner);
-      } else {
+      } else if (resolvedType === 'youtube') {
         outer.setAttribute(
           'class',
           'not-prose my-8 rounded-2xl overflow-hidden shadow-lg bg-black aspect-video w-full border border-border/50'
         );
         outer.appendChild(cleanIframe);
+      } else if (resolvedType === 'instagram') {
+        outer.setAttribute(
+          'class',
+          'not-prose my-8 rounded-2xl bg-muted/30 p-4 sm:p-6 flex justify-center border border-border/50'
+        );
+        const inner = doc.createElement('div');
+        inner.setAttribute(
+          'class',
+          'w-full max-w-[400px] h-[560px] rounded-xl overflow-hidden shadow-lg bg-white border'
+        );
+        inner.appendChild(cleanIframe);
+        outer.appendChild(inner);
+      } else if (resolvedType === 'tiktok') {
+        outer.setAttribute(
+          'class',
+          'not-prose my-8 rounded-2xl bg-slate-950 p-4 sm:p-6 flex justify-center shadow-lg border border-border/50'
+        );
+        const inner = doc.createElement('div');
+        inner.setAttribute(
+          'class',
+          'w-full max-w-[325px] h-[580px] rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/15 bg-black'
+        );
+        inner.appendChild(cleanIframe);
+        outer.appendChild(inner);
+      } else if (resolvedType === 'google-maps') {
+        outer.setAttribute(
+          'class',
+          'not-prose my-8 rounded-2xl overflow-hidden shadow-lg border border-border bg-card'
+        );
+        const header = doc.createElement('div');
+        header.setAttribute(
+          'class',
+          'bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2'
+        );
+        const labelSpan = doc.createElement('span');
+        labelSpan.setAttribute('class', 'text-sm font-semibold');
+        labelSpan.textContent = `📍 ${cleanTitle}`;
+        header.appendChild(labelSpan);
+
+        const mapsOpenHref =
+          parentEmbedUrl ||
+          src.replace(/&?output=embed/gi, '') ||
+          'https://www.google.com/maps';
+        if (mapsOpenHref.startsWith('http://') || mapsOpenHref.startsWith('https://')) {
+          const openLink = doc.createElement('a');
+          openLink.setAttribute('href', mapsOpenHref);
+          openLink.setAttribute('target', '_blank');
+          openLink.setAttribute('rel', 'noopener noreferrer');
+          openLink.setAttribute(
+            'class',
+            'text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg transition-colors no-underline'
+          );
+          openLink.textContent = 'Abrir no Google Maps ↗';
+          header.appendChild(openLink);
+        }
+
+        const mapBox = doc.createElement('div');
+        mapBox.setAttribute('class', 'w-full h-[360px] bg-muted');
+        mapBox.appendChild(cleanIframe);
+
+        outer.appendChild(header);
+        outer.appendChild(mapBox);
       }
 
-      // Se o pai for um wrapper dedicado só ao iframe (ex: div com padding-bottom quebrado), substitui o wrapper inteiro
       const isDedicatedWrapper =
         parent &&
         parent !== doc.body &&
-        (parent.tagName === 'DIV' || parent.tagName === 'P') &&
-        parent.children.length === 1 &&
-        (parent.textContent || '').trim() === '';
+        (parent.hasAttribute('data-embed-type') ||
+          ((parent.tagName === 'DIV' || parent.tagName === 'P') &&
+            parent.children.length === 1 &&
+            (parent.textContent || '').trim() === ''));
 
       if (isDedicatedWrapper && parent.parentNode) {
         parent.parentNode.replaceChild(outer, parent);
