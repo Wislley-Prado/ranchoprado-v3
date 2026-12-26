@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Facebook, Instagram, Youtube, Download } from 'lucide-react';
+import { Phone, Mail, MapPin, Facebook, Instagram, Youtube, Download, ShieldCheck, Lock } from 'lucide-react';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { usePWALifecycle } from '@/hooks/usePWALifecycle';
 
@@ -183,8 +183,62 @@ const Footer = () => {
           </div>
         </div>
 
+        {/* Selos de Segurança Conectados */}
+        <div className="border-t border-gray-800 mt-10 pt-6 pb-2">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+              Navegação e Reservas Protegidas
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {/* Google Site Seguro — conectado ao Google Safe Browsing */}
+              <a
+                href="https://transparencyreport.google.com/safe-browsing/search?url=https%3A%2F%2Franchoprado.com.br"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Verificar status de segurança no Google Safe Browsing"
+                className="inline-flex items-center gap-2.5 bg-white hover:bg-gray-50 text-gray-800 rounded-lg px-3.5 py-2 shadow-sm transition-transform hover:scale-[1.02]"
+              >
+                <span className="flex items-center justify-center w-8 h-8 rounded-md bg-emerald-500 text-white shadow-inner flex-shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </span>
+                <div className="leading-tight text-left">
+                  <div className="text-[15px] font-bold tracking-tight leading-none">
+                    <span style={{ color: '#4285F4' }}>G</span>
+                    <span style={{ color: '#EA4335' }}>o</span>
+                    <span style={{ color: '#FBBC05' }}>o</span>
+                    <span style={{ color: '#4285F4' }}>g</span>
+                    <span style={{ color: '#34A853' }}>l</span>
+                    <span style={{ color: '#EA4335' }}>e</span>
+                  </div>
+                  <div className="text-[10px] font-bold tracking-wider text-gray-600 uppercase mt-0.5">
+                    Site Seguro
+                  </div>
+                </div>
+              </a>
+
+              {/* Certificado SSL / Conexão 100% Segura */}
+              <div
+                title="Conexão criptografada via Certificado SSL/TLS (HTTPS)"
+                className="inline-flex items-center gap-2.5 bg-white text-gray-800 rounded-lg px-3.5 py-2 shadow-sm"
+              >
+                <span className="flex items-center justify-center w-8 h-8 rounded-md bg-gray-900 text-emerald-400 flex-shrink-0">
+                  <Lock className="w-4 h-4" />
+                </span>
+                <div className="leading-tight text-left">
+                  <div className="text-[11px] font-extrabold tracking-wide text-gray-900 uppercase leading-none">
+                    Site 100% Seguro
+                  </div>
+                  <div className="text-[10px] font-semibold text-emerald-700 uppercase mt-1 leading-none">
+                    Certificado SSL • HTTPS
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Bottom Bar */}
-        <div className="border-t border-gray-800 mt-8 pt-8">
+        <div className="border-t border-gray-800 mt-6 pt-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-sm text-gray-400">
               {settings?.copyright_text || '© 2026 Rancho Prado. Todos os direitos reservados.'}
@@ -192,6 +246,9 @@ const Footer = () => {
             <div className="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
               <Link to="/sobre" className="text-gray-300 hover:text-sunset-orange transition-colors">
                 Sobre Nós
+              </Link>
+              <Link to="/autor/prado-aqui" className="text-gray-300 hover:text-sunset-orange transition-colors">
+                Prado Aqui
               </Link>
               <Link to="/contato" className="text-gray-300 hover:text-sunset-orange transition-colors">
                 Contato
