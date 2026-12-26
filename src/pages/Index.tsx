@@ -27,7 +27,7 @@ const SectionSkeleton = () => (
 
 const Index = () => {
   const { data: settings } = useSiteSettings();
-  const ogImage = settings?.og_image_url || '/og-image.png';
+  const ogImage = settings?.og_image_url || 'https://ranchoprado.com.br/og-image.png';
 
   return (
     <div className="min-h-screen">

@@ -4,7 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { HelmetProvider } from "react-helmet-async";
+import { Helmet, HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PWALifecycle } from "@/components/PWALifecycle";
 import { DynamicFavicon } from "@/components/DynamicFavicon";
@@ -93,6 +93,24 @@ const PageFallback = () => (
 const App = () => {
   return (
     <HelmetProvider>
+      <Helmet>
+        <title>Rancho Prado | Pesca e Ranchos em Três Marias/MG</title>
+        <meta
+          name="description"
+          content="Ranchos exclusivos, pacotes de pesca no Rio São Francisco, nível da Represa de Três Marias e guias locais em MG. Planeje e reserve sua pescaria!"
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Rancho Prado | Rio São Francisco ao Vivo" />
+        <meta
+          property="og:description"
+          content="Sua experiência de pesca no Rio São Francisco começa no Rancho Prado! Ranchos exclusivos e pacotes personalizados em Três Marias/MG."
+        />
+        <meta property="og:image" content="https://ranchoprado.com.br/og-image.png" />
+        <meta property="og:url" content="https://ranchoprado.com.br/" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Rancho Prado | Rio São Francisco ao Vivo" />
+        <meta name="twitter:image" content="https://ranchoprado.com.br/og-image.png" />
+      </Helmet>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <TooltipProvider>

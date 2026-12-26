@@ -39,7 +39,7 @@ const Header = () => {
               className="h-14 w-14 object-contain drop-shadow-lg hover:scale-105 transition-transform duration-300"
             />
             <div className="text-white">
-              <h1 className="text-2xl font-bold tracking-tight">Rancho Prado</h1>
+              <span className="block text-2xl font-bold tracking-tight">Rancho Prado</span>
               <p className="text-xs text-sand-beige font-medium">Rio São Francisco</p>
             </div>
           </Link>
