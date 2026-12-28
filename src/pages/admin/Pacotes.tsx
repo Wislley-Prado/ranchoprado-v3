@@ -6,6 +6,7 @@ import { Plus, TrendingUp, RefreshCw } from 'lucide-react';
 import { PacoteTable } from '@/components/admin/pacote/PacoteTable';
 import { PacoteStats } from '@/components/admin/pacote/PacoteStats';
 import { PacoteFilters } from '@/components/admin/pacote/PacoteFilters';
+import { PackageHighlightsEditor } from '@/components/admin/pacote/PackageHighlightsEditor';
 import { useAdminPacotes, useInvalidateCache } from '@/hooks/useOptimizedData';
 import { toast } from 'sonner';
 
@@ -114,6 +115,8 @@ const AdminPacotes = () => {
       </div>
 
       <PacoteStats {...stats} />
+
+      <PackageHighlightsEditor />
 
       <Card>
         <CardHeader>
