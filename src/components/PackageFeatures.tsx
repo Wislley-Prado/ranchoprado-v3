@@ -12,30 +12,28 @@ const PackageFeatures = () => {
     return null;
   }
 
-  const gridColsClass =
-    config.items.length === 1
-      ? 'grid-cols-1 max-w-xs mx-auto'
-      : config.items.length === 2
-      ? 'sm:grid-cols-2 max-w-2xl mx-auto'
+  const itemWidthClass =
+    config.items.length <= 2
+      ? 'w-full sm:w-[calc(50%-12px)] max-w-xs'
       : config.items.length === 3
-      ? 'md:grid-cols-3'
+      ? 'w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)]'
       : config.items.length === 4
-      ? 'sm:grid-cols-2 md:grid-cols-4'
-      : 'sm:grid-cols-2 md:grid-cols-3';
+      ? 'w-[calc(50%-12px)] md:w-[calc(25%-18px)]'
+      : 'w-[calc(50%-12px)] sm:w-[calc(33.333%-16px)] lg:w-[calc(20%-20px)]';
 
   return (
     <div className="mt-16 text-center">
-      <div className="bg-white rounded-xl p-8 shadow-lg">
+      <div className="bg-white rounded-xl p-6 md:p-8 shadow-lg">
         <h3 className="text-2xl font-bold text-gray-900 mb-6">
           {config.sectionTitle}
         </h3>
-        <div className={`grid ${gridColsClass} gap-6`}>
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-8">
           {config.items.map((item) => {
             const IconComponent = getHighlightIconComponent(item.icon);
             const bgClass = getHighlightColorBgClass(item.color);
 
             return (
-              <div key={item.id} className="text-center">
+              <div key={item.id} className={`${itemWidthClass} text-center`}>
                 <div
                   className={`${bgClass} rounded-full p-3 w-16 h-16 mx-auto mb-3 flex items-center justify-center`}
                 >

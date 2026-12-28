@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { cachedQuery, invalidateCacheByPrefix, TTL } from "@/lib/cacheService";
+import { invalidateCacheByPrefix, TTL } from "@/lib/cacheService";
 import { useQuery } from "@tanstack/react-query";
 
 export type PackageHighlightIconKey =
@@ -313,15 +313,11 @@ export async function savePackageHighlightsConfig(
 }
 
 export function usePackageHighlights() {
-  return useQuery(
-    ["package-highlights"],
-    () => cachedQuery<PackageHighlightsConfig>(CACHE_KEY, TTL.SEMI_DYNAMIC, fetchPackageHighlightsConfig),
-    {
-      staleTime: TTL.SEMI_DYNAMIC,
-      cacheTime: TTL.STATIC,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-      initialData: DEFAULT_PACKAGE_HIGHLIGHTS_CONFIG,
-    }
-  );
+  return useQuery(["package-highlights"], fetchPackageHighlightsConfig, {
+    staleTime: 60 * 1000,
+    cacheTime: TTL.STATIC,
+    refetchOnWindowFocus: true,
+    refetchOnMount: "always",
+    placeholderData: DEFAULT_PACKAGE_HIGHLIGHTS_CONFIG,
+  });
 }
