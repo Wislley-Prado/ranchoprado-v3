@@ -1,23 +1,30 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, RefreshCw } from "lucide-react";
+import { Globe, Loader2, Plus, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FAQTable } from "@/components/admin/faq/FAQTable";
 import { FAQFilters } from "@/components/admin/faq/FAQFilters";
 import { FAQStats } from "@/components/admin/faq/FAQStats";
 import type { DestinationItem, FAQAdminRecord } from "@/components/admin/faq/FAQDuplicateDialog";
 import { useFAQEstatisticas, useInvalidateCache } from "@/hooks/useOptimizedData";
+import { saveShowFaqOnHome, useShowFaqOnHome } from "@/lib/faqHomeConfig";
 import { toast } from "sonner";
 
 export default function FAQs() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("todos");
   const [destinationFilter, setDestinationFilter] = useState("todos");
+  const [togglingHomeFaq, setTogglingHomeFaq] = useState(false);
   const { invalidateAdminStats } = useInvalidateCache();
+  const { data: showFaqOnHome = true } = useShowFaqOnHome();
 
   // Buscar FAQs
   const { data: faqsData, isLoading: loadingFaqs, refetch: refetchFaqs } = useQuery({
@@ -179,6 +186,30 @@ export default function FAQs() {
     refetchStats();
   };
 
+  const handleToggleHomeFaq = async (checked: boolean) => {
+    setTogglingHomeFaq(true);
+    try {
+      await saveShowFaqOnHome(checked);
+      queryClient.setQueryData(["faq-home-visible"], checked);
+      queryClient.invalidateQueries({ queryKey: ["faq-home-visible"] });
+      toast.success(
+        checked
+          ? "FAQ ativado na Página Principal (Home)!"
+          : "FAQ ocultado da Página Principal (Home). Os FAQs de Ranchos e Pacotes continuam ativos."
+      );
+    } catch (error: any) {
+      console.error("Erro ao alterar exibição do FAQ na Home:", error);
+      toast.error(error?.message || "Erro ao salvar preferência da Home");
+    } finally {
+      setTogglingHomeFaq(false);
+    }
+  };
+
+  const activeGlobalCount = useMemo(
+    () => faqs.filter((f) => f.ativo && !f.rancho_id && !f.pacote_id).length,
+    [faqs]
+  );
+
   if (loadingFaqs || loadingStats) {
     return <div className="p-8">Carregando...</div>;
   }
@@ -205,6 +236,46 @@ export default function FAQs() {
       </div>
 
       {stats && <FAQStats stats={stats} />}
+
+      {/* Controle Liga/Desliga da seção de FAQ na Página Principal (Home) */}
+      <Card className="border-primary/20">
+        <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-lg bg-primary/10 text-primary shrink-0">
+              <Globe className="h-5 w-5" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Label
+                  htmlFor="toggle-faq-home"
+                  className="text-base font-semibold cursor-pointer"
+                >
+                  Exibir FAQ na Página Principal (Home)
+                </Label>
+                <Badge variant={showFaqOnHome ? "default" : "secondary"}>
+                  {showFaqOnHome
+                    ? `Ligado • ${activeGlobalCount} global(is) ativo(s)`
+                    : "Desligado na Home"}
+                </Badge>
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Liga ou desliga a seção de Perguntas Frequentes Globais na Home (/). Os FAQs específicos de cada Rancho e Pacote continuam visíveis normalmente.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
+            {togglingHomeFaq && (
+              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+            )}
+            <Switch
+              id="toggle-faq-home"
+              checked={showFaqOnHome}
+              disabled={togglingHomeFaq}
+              onCheckedChange={handleToggleHomeFaq}
+            />
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="space-y-4">

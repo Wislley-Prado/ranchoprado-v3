@@ -7,11 +7,13 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FAQVoteButtons } from "@/components/FAQVoteButtons";
 import { useFAQs } from "@/hooks/useOptimizedData";
+import { useShowFaqOnHome } from "@/lib/faqHomeConfig";
 
 export const FAQSection = () => {
+  const { data: showOnHome = true } = useShowFaqOnHome();
   const { data: faqs, isLoading } = useFAQs();
 
-  if (isLoading) {
+  if (!showOnHome || isLoading) {
     return null;
   }
 
