@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { AnunciosSection } from '@/components/AnunciosSection';
 import { PageHeroBanner } from '@/components/PageHeroBanner';
+import PackageFeatures from '@/components/PackageFeatures';
 import { stripHtml, formatBRL } from '@/lib/htmlUtils';
 
 interface Pacote {
@@ -226,6 +227,9 @@ const PackagesIndexDynamic = () => {
               })}
             </div>
           )}
+
+          {/* Bloco configurável "Todos os pacotes incluem" */}
+          <PackageFeatures location="pacotes" className="mt-14" />
         </div>
       </section>
 

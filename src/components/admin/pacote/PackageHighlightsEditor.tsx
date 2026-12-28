@@ -162,9 +162,20 @@ export const PackageHighlightsEditor = () => {
     toast.info("Padrão restaurado — clique em Salvar alterações para aplicar no site.");
   };
 
+  const isAnyLocationVisible = config.showOnHome || config.showOnPacotes;
+
+  const locationSummary =
+    config.showOnHome && config.showOnPacotes
+      ? "Home + /pacotes"
+      : config.showOnHome
+      ? "Somente Home"
+      : config.showOnPacotes
+      ? "Somente /pacotes"
+      : "Oculto";
+
   const handleSave = async () => {
-    if (config.visible && config.items.length === 0) {
-      toast.error("Adicione pelo menos 1 item ou desative a exibição do bloco.");
+    if (isAnyLocationVisible && config.items.length === 0) {
+      toast.error("Adicione pelo menos 1 item ou desative a exibição em ambos os locais.");
       return;
     }
 
@@ -178,6 +189,7 @@ export const PackageHighlightsEditor = () => {
     try {
       await savePackageHighlightsConfig({
         ...config,
+        visible: isAnyLocationVisible,
         sectionTitle: config.sectionTitle.trim() || DEFAULT_PACKAGE_HIGHLIGHTS_CONFIG.sectionTitle,
         items: config.items.map((item) => ({
           ...item,
@@ -215,10 +227,12 @@ export const PackageHighlightsEditor = () => {
             <div className="flex items-center gap-2 flex-wrap">
               <Sparkles className="w-5 h-5 text-primary" />
               <CardTitle className="text-xl">
-                Bloco "{config.sectionTitle}" (Home)
+                Bloco "{config.sectionTitle}"
               </CardTitle>
-              <Badge variant={config.visible ? "default" : "secondary"}>
-                {config.visible ? `${config.items.length} item(ns) ativo(s)` : "Oculto"}
+              <Badge variant={isAnyLocationVisible ? "default" : "secondary"}>
+                {isAnyLocationVisible
+                  ? `${config.items.length} item(ns) • ${locationSummary}`
+                  : "Oculto"}
               </Badge>
               {hasChanges && (
                 <Badge variant="outline" className="border-amber-500 text-amber-600">
@@ -271,9 +285,9 @@ export const PackageHighlightsEditor = () => {
             </div>
           ) : (
             <>
-              {/* Título do bloco e visibilidade */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                <div className="md:col-span-2 space-y-1.5">
+              {/* Título do bloco e locais de exibição */}
+              <div className="space-y-4">
+                <div className="space-y-1.5">
                   <Label htmlFor="pkg-highlights-title">Título do Bloco</Label>
                   <Input
                     id="pkg-highlights-title"
@@ -284,34 +298,61 @@ export const PackageHighlightsEditor = () => {
                     placeholder="Ex: Todos os pacotes incluem"
                   />
                 </div>
-                <div className="flex items-center justify-between rounded-lg border p-3 bg-muted/20">
-                  <div>
-                    <Label htmlFor="pkg-highlights-visible" className="text-sm font-medium">
-                      Exibir bloco na Home
-                    </Label>
-                    <p className="text-xs text-muted-foreground">
-                      Desative para ocultar a faixa inteira
-                    </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex items-center justify-between rounded-lg border p-3 bg-muted/20">
+                    <div>
+                      <Label htmlFor="pkg-highlights-home" className="text-sm font-medium">
+                        Exibir na Home
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Seção de pacotes da página inicial (/)
+                      </p>
+                    </div>
+                    <Switch
+                      id="pkg-highlights-home"
+                      checked={config.showOnHome}
+                      onCheckedChange={(checked) =>
+                        updateConfig((prev) => ({
+                          ...prev,
+                          showOnHome: checked,
+                          visible: checked || prev.showOnPacotes,
+                        }))
+                      }
+                    />
                   </div>
-                  <Switch
-                    id="pkg-highlights-visible"
-                    checked={config.visible}
-                    onCheckedChange={(checked) =>
-                      updateConfig((prev) => ({ ...prev, visible: checked }))
-                    }
-                  />
+                  <div className="flex items-center justify-between rounded-lg border p-3 bg-muted/20">
+                    <div>
+                      <Label htmlFor="pkg-highlights-pacotes" className="text-sm font-medium">
+                        Exibir na página /pacotes
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Abaixo da grade de pacotes em /pacotes
+                      </p>
+                    </div>
+                    <Switch
+                      id="pkg-highlights-pacotes"
+                      checked={config.showOnPacotes}
+                      onCheckedChange={(checked) =>
+                        updateConfig((prev) => ({
+                          ...prev,
+                          showOnPacotes: checked,
+                          visible: prev.showOnHome || checked,
+                        }))
+                      }
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* Prévia ao vivo */}
               <div className="space-y-2">
                 <Label className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Prévia ao vivo no site
+                  Prévia ao vivo no site ({locationSummary})
                 </Label>
                 <div
                   className={cn(
                     "bg-white dark:bg-card rounded-xl p-6 shadow-md border text-center transition-opacity",
-                    !config.visible && "opacity-45"
+                    !isAnyLocationVisible && "opacity-45"
                   )}
                 >
                   <h3 className="text-xl font-bold text-gray-900 dark:text-foreground mb-5">

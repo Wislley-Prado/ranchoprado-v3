@@ -5,10 +5,20 @@ import {
   usePackageHighlights,
 } from '@/lib/packageHighlights';
 
-const PackageFeatures = () => {
+interface PackageFeaturesProps {
+  location?: 'home' | 'pacotes';
+  className?: string;
+}
+
+const PackageFeatures = ({ location = 'home', className = 'mt-16' }: PackageFeaturesProps) => {
   const { data: config } = usePackageHighlights();
 
-  if (!config || !config.visible || config.items.length === 0) {
+  if (!config || config.items.length === 0) {
+    return null;
+  }
+
+  const shouldShow = location === 'pacotes' ? config.showOnPacotes : config.showOnHome;
+  if (!shouldShow) {
     return null;
   }
 
@@ -22,8 +32,8 @@ const PackageFeatures = () => {
       : 'w-[calc(50%-12px)] sm:w-[calc(33.333%-16px)] lg:w-[calc(20%-20px)]';
 
   return (
-    <div className="mt-16 text-center">
-      <div className="bg-white rounded-xl p-6 md:p-8 shadow-lg">
+    <div className={`${className} text-center`}>
+      <div className="bg-white rounded-xl p-6 md:p-8 shadow-lg border border-border/40">
         <h3 className="text-2xl font-bold text-gray-900 mb-6">
           {config.sectionTitle}
         </h3>

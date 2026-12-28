@@ -61,6 +61,8 @@ export interface PackageHighlightItem {
 export interface PackageHighlightsConfig {
   sectionTitle: string;
   visible: boolean;
+  showOnHome: boolean;
+  showOnPacotes: boolean;
   items: PackageHighlightItem[];
 }
 
@@ -211,6 +213,8 @@ export const PACKAGE_HIGHLIGHT_PRESETS: PackageHighlightItem[] = [
 export const DEFAULT_PACKAGE_HIGHLIGHTS_CONFIG: PackageHighlightsConfig = {
   sectionTitle: "Todos os pacotes incluem",
   visible: true,
+  showOnHome: true,
+  showOnPacotes: true,
   items: [
     PACKAGE_HIGHLIGHT_PRESETS[0], // Equipamentos
     PACKAGE_HIGHLIGHT_PRESETS[1], // Guia Especializado
@@ -251,12 +255,20 @@ function parseConfig(raw: string | null | undefined): PackageHighlightsConfig {
         color: validColorKeys.has(item.color) ? item.color : "rio-blue",
       }));
 
+    const legacyVisible = typeof parsed.visible === "boolean" ? parsed.visible : true;
+    const showOnHome =
+      typeof parsed.showOnHome === "boolean" ? parsed.showOnHome : legacyVisible;
+    const showOnPacotes =
+      typeof parsed.showOnPacotes === "boolean" ? parsed.showOnPacotes : legacyVisible;
+
     return {
       sectionTitle:
         typeof parsed.sectionTitle === "string" && parsed.sectionTitle.trim()
           ? parsed.sectionTitle.trim()
           : DEFAULT_PACKAGE_HIGHLIGHTS_CONFIG.sectionTitle,
-      visible: typeof parsed.visible === "boolean" ? parsed.visible : true,
+      visible: showOnHome || showOnPacotes,
+      showOnHome,
+      showOnPacotes,
       items,
     };
   } catch {
