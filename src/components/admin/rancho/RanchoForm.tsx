@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, memo } from 'react';
+import { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -208,6 +208,14 @@ export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
       endereco_completo: rancho?.endereco_completo || '',
     },
   });
+
+  // Mantém switches de status/destaque sincronizados com os botões rápidos do cabeçalho
+  useEffect(() => {
+    if (rancho) {
+      form.setValue('disponivel', Boolean(rancho.disponivel));
+      form.setValue('destaque', Boolean(rancho.destaque));
+    }
+  }, [rancho?.disponivel, rancho?.destaque, form]);
 
   const generateSlug = (nome: string) => {
     return nome
@@ -546,16 +554,23 @@ export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
               />
             </div>
 
-            <div className="flex gap-6 pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
               <FormField
                 control={form.control}
                 name="disponivel"
                 render={({ field }) => (
-                  <FormItem className="flex items-center gap-2 space-y-0">
+                  <FormItem className="flex items-start justify-between gap-4 rounded-xl border p-4 bg-muted/20 space-y-0">
+                    <div className="space-y-1">
+                      <FormLabel className="text-sm font-semibold">
+                        {field.value ? 'Ativo no site' : 'Pausado (oculto no site)'}
+                      </FormLabel>
+                      <FormDescription className="text-xs">
+                        Desative para pausar temporariamente sem perder fotos nem configurações.
+                      </FormDescription>
+                    </div>
                     <FormControl>
                       <Switch checked={field.value} onCheckedChange={field.onChange} />
                     </FormControl>
-                    <FormLabel className="!mt-0">Disponível</FormLabel>
                   </FormItem>
                 )}
               />
@@ -564,11 +579,18 @@ export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
                 control={form.control}
                 name="destaque"
                 render={({ field }) => (
-                  <FormItem className="flex items-center gap-2 space-y-0">
+                  <FormItem className="flex items-start justify-between gap-4 rounded-xl border border-amber-400/40 p-4 bg-amber-50/40 dark:bg-amber-950/10 space-y-0">
+                    <div className="space-y-1">
+                      <FormLabel className="text-sm font-semibold">
+                        Destacar Rancho
+                      </FormLabel>
+                      <FormDescription className="text-xs">
+                        Exibe o selo Destaque no card e posiciona este rancho no topo da listagem.
+                      </FormDescription>
+                    </div>
                     <FormControl>
                       <Switch checked={field.value} onCheckedChange={field.onChange} />
                     </FormControl>
-                    <FormLabel className="!mt-0">Destaque</FormLabel>
                   </FormItem>
                 )}
               />

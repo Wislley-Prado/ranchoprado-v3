@@ -22,6 +22,7 @@ const RanchosSection = () => {
       capacity: rancho.capacidade,
       price: rancho.preco,
       rating: rancho.rating,
+      destaque: rancho.destaque,
       images: [...rancho.imagens]
         .sort((a, b) => {
           if (a.principal && !b.principal) return -1;

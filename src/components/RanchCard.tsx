@@ -19,6 +19,7 @@ interface Ranch {
   images: string[];
   amenities: string[];
   available: boolean;
+  destaque?: boolean;
   features: {
     bedrooms: number;
     bathrooms: number;
@@ -41,7 +42,11 @@ const RanchCard = ({ ranch }: RanchCardProps) => {
   };
 
   return (
-    <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+    <Card
+      className={`overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${
+        ranch.destaque ? 'ring-2 ring-amber-400/80 shadow-md' : ''
+      }`}
+    >
       <CardHeader className="p-0">
         <div className="relative">
           {ranch.images && ranch.images.length > 0 ? (
@@ -71,6 +76,14 @@ const RanchCard = ({ ranch }: RanchCardProps) => {
             <div className="h-48 bg-gradient-to-br from-rio-blue to-water-green" />
           )}
           <div className="absolute inset-0 bg-black bg-opacity-20"></div>
+          {ranch.destaque && (
+            <div className="absolute top-4 left-4">
+              <Badge className="bg-amber-500 hover:bg-amber-500 text-white font-semibold shadow-md flex items-center gap-1">
+                <Star className="h-3.5 w-3.5 fill-white text-white" />
+                Destaque
+              </Badge>
+            </div>
+          )}
           <div className="absolute top-4 right-4">
             {ranch.available ? (
               <Badge className="bg-green-500 text-white">Disponível</Badge>

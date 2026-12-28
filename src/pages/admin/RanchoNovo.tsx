@@ -4,11 +4,18 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { RanchoForm } from '@/components/admin/rancho/RanchoForm';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
+import { invalidateCacheByPrefix } from '@/lib/cacheService';
 
 const RanchoNovo = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const handleSuccess = () => {
+    invalidateCacheByPrefix('ranchos');
+    invalidateCacheByPrefix('rancho_');
+    queryClient.invalidateQueries({ queryKey: ['ranchos'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-ranchos'] });
     toast.success('Rancho criado com sucesso!');
     navigate('/admin/ranchos');
   };
