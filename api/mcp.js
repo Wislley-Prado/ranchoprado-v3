@@ -5,11 +5,14 @@ export const config = {
   runtime: 'edge'
 };
 
-const SUPABASE_URL = 'https://ranchoprado.vendopro.com.br';
-const SERVICE_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogInNlcnZpY2Vfcm9sZSIsCiAgImlzcyI6ICJzdXBhYmFzZSIsCiAgImlhdCI6IDE3MTUwNTA4MDAsCiAgImV4cCI6IDE4NzI4MTcyMDAKfQ.O5VK2jG17UYT_PHvXJQV--DGaYPOuAgigi0RRhfJrj0';
+const rawUrl = process.env.VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_URL =
+  rawUrl && !rawUrl.includes('elteoovghevwrefykkyh')
+    ? rawUrl.replace(/\/+$/, '')
+    : 'https://ranchoprado.vendopro.com.br';
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
-const EXPECTED_TOKEN = 'rancho_gemini_2026';
+const EXPECTED_TOKEN = process.env.MCP_AUTH_TOKEN || '';
 
 function slugify(text) {
   return text
@@ -433,11 +436,21 @@ export default async function handler(req) {
     return new Response(null, { status: 200, headers: corsHeaders });
   }
 
+  if (!SERVICE_KEY) {
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        error: { code: -32000, message: 'SUPABASE_SERVICE_ROLE_KEY não configurada no servidor.' }
+      }),
+      { status: 500, headers: corsHeaders }
+    );
+  }
+
   // Auth check
   const authHeader = req.headers.get('authorization') || req.headers.get('x-api-key');
-  if (authHeader) {
+  if (authHeader && EXPECTED_TOKEN) {
     const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    if (token !== EXPECTED_TOKEN && EXPECTED_TOKEN !== 'rancho_gemini_2026') {
+    if (token !== EXPECTED_TOKEN) {
       return new Response(
         JSON.stringify({
           jsonrpc: '2.0',

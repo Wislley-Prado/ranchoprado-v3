@@ -5,11 +5,16 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = 'https://elteoovghevwrefykkyh.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVsdGVvb3ZnaGV2d3JlZnlra3loIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxOTMwODMsImV4cCI6MjA5NTc2OTA4M30.rlNr3KOMAH-QlwUwsbNQZYiW6W66HMiUnSG1ZuZpvb0';
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://ranchoprado.vendopro.com.br';
+const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
 
-const ADMIN_EMAIL = 'wislleyprado@gmail.com';
-const ADMIN_PASSWORD = '1902Prado#2026';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || '';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+
+if (!SUPABASE_ANON_KEY || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error('❌ Defina VITE_SUPABASE_PUBLISHABLE_KEY, ADMIN_EMAIL e ADMIN_PASSWORD no ambiente antes de executar.');
+  process.exit(1);
+}
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -87,8 +92,7 @@ async function main() {
   }
 
   console.log('\n🎉 Pronto! Tente logar em /admin/login com:');
-  console.log(`   Email: ${ADMIN_EMAIL}`);
-  console.log(`   Senha: ${ADMIN_PASSWORD}\n`);
+  console.log(`   Email: ${ADMIN_EMAIL}\n`);
 }
 
 main().catch(console.error);

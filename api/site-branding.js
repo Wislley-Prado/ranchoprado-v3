@@ -10,9 +10,7 @@ const SUPABASE_URL =
     ? rawUrl.replace(/\/+$/, '')
     : 'https://ranchoprado.vendopro.com.br';
 
-const SUPABASE_SERVICE_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogInNlcnZpY2Vfcm9sZSIsCiAgImlzcyI6ICJzdXBhYmFzZSIsCiAgImlhdCI6IDE3MTUwNTA4MDAsCiAgImV4cCI6IDE4NzI4MTcyMDAKfQ.O5VK2jG17UYT_PHvXJQV--DGaYPOuAgigi0RRhfJrj0';
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 const PUBLIC_BRANDING_FIELDS = [
   'logo_url',
@@ -31,6 +29,17 @@ export default async function handler(req) {
       headers: {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      },
+    });
+  }
+
+  if (!SUPABASE_SERVICE_KEY) {
+    console.error('[site-branding] SUPABASE_SERVICE_ROLE_KEY não configurada');
+    return new Response(JSON.stringify({}), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
       },
     });
   }

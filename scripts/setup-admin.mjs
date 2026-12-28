@@ -2,8 +2,15 @@
  * Script para habilitar email auth e criar usuário admin via GoTrue Admin API
  */
 
-const SUPABASE_URL = 'https://ranchoprado.vendopro.com.br';
-const SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogInNlcnZpY2Vfcm9sZSIsCiAgImlzcyI6ICJzdXBhYmFzZSIsCiAgImlhdCI6IDE3MTUwNTA4MDAsCiAgImV4cCI6IDE4NzI4MTcyMDAKfQ.O5VK2jG17UYT_PHvXJQV--DGaYPOuAgigi0RRhfJrj0';
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://ranchoprado.vendopro.com.br';
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || '';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+
+if (!SERVICE_KEY || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error('❌ Defina SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAIL e ADMIN_PASSWORD no ambiente antes de executar.');
+  process.exit(1);
+}
 
 const headers = {
   'Authorization': `Bearer ${SERVICE_KEY}`,
@@ -19,8 +26,8 @@ async function run() {
     method: 'POST',
     headers,
     body: JSON.stringify({
-      email: 'wislleyprado7@gmail.com',
-      password: 'prado2026',
+      email: ADMIN_EMAIL,
+      password: ADMIN_PASSWORD,
       email_confirm: true,
       user_metadata: { role: 'admin' },
     }),
@@ -40,7 +47,7 @@ async function run() {
         headers,
       });
       const listBody = await listRes.json();
-      const user = listBody.users?.find(u => u.email === 'wislleyprado7@gmail.com');
+      const user = listBody.users?.find(u => u.email === ADMIN_EMAIL);
       
       if (user) {
         console.log(`✅ Usuário encontrado: ${user.id}`);
@@ -50,7 +57,7 @@ async function run() {
           method: 'PUT',
           headers,
           body: JSON.stringify({
-            password: 'prado2026',
+            password: ADMIN_PASSWORD,
             email_confirm: true,
           }),
         });

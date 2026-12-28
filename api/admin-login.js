@@ -14,14 +14,24 @@ const SUPABASE_ANON_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogImFub24iLAogICJpc3MiOiAic3VwYWJhc2UiLAogICJpYXQiOiAxNzE1MDUwODAwLAogICJleHAiOiAxODcyODE3MjAwCn0.0if6RmuwClXzN1FBo0qE4a8TNRrKEuVMPDC4PVK9O2A';
 
-const SUPABASE_SERVICE_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogInNlcnZpY2Vfcm9sZSIsCiAgImlzcyI6ICJzdXBhYmFzZSIsCiAgImlhdCI6IDE3MTUwNTA4MDAsCiAgImV4cCI6IDE4NzI4MTcyMDAKfQ.O5VK2jG17UYT_PHvXJQV--DGaYPOuAgigi0RRhfJrj0';
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
-const ADMIN_ACCOUNTS = [
-  { email: 'wislleyprado@gmail.com', password: process.env.ADMIN_PASSWORD_1 || '1902Prado#2026' },
-  { email: 'wislleyprado7@gmail.com', password: process.env.ADMIN_PASSWORD_2 || 'prado2026' },
-];
+function getAdminAccounts() {
+  const accounts = [];
+  if (process.env.ADMIN_PASSWORD_1) {
+    accounts.push({
+      email: (process.env.ADMIN_EMAIL_1 || 'wislleyprado@gmail.com').trim().toLowerCase(),
+      password: process.env.ADMIN_PASSWORD_1,
+    });
+  }
+  if (process.env.ADMIN_PASSWORD_2) {
+    accounts.push({
+      email: (process.env.ADMIN_EMAIL_2 || 'wislleyprado7@gmail.com').trim().toLowerCase(),
+      password: process.env.ADMIN_PASSWORD_2,
+    });
+  }
+  return accounts;
+}
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -120,6 +130,9 @@ async function findOrCreateAdminUser(email, password) {
 
   if (!createRes.ok) {
     const errBody = await createRes.text();
+    if (createRes.status === 422 || errBody.includes('email_exists')) {
+      return null;
+    }
     throw new Error(`Erro ao criar usuário admin no Supabase: ${errBody}`);
   }
 
@@ -220,7 +233,12 @@ export default async function handler(req) {
     return jsonResponse({ error: 'Email e senha são obrigatórios' }, 400);
   }
 
-  const matchedKnownAdmin = ADMIN_ACCOUNTS.find(
+  if (!SUPABASE_SERVICE_KEY) {
+    return jsonResponse({ error: 'SUPABASE_SERVICE_ROLE_KEY não configurada no servidor.' }, 500);
+  }
+
+  const adminAccounts = getAdminAccounts();
+  const matchedKnownAdmin = adminAccounts.find(
     (acc) => acc.email === email && acc.password === password
   );
 
@@ -257,23 +275,44 @@ export default async function handler(req) {
       });
     }
 
-    // 2. Se não for uma conta administrativa conhecida, retorna o erro real do GoTrue
+    // 2. Se não for uma conta administrativa conhecida, retorna erro de credenciais inválidas
     if (!matchedKnownAdmin) {
-      const message =
+      const rawMsg =
         passwordData?.error_description ||
         passwordData?.msg ||
         passwordData?.message ||
-        'Email ou senha inválidos';
+        '';
+      const isEmailDisabled =
+        rawMsg.toLowerCase().includes('email logins are disabled') ||
+        rawMsg.toLowerCase().includes('email_provider_disabled');
+      const message = isEmailDisabled
+        ? 'Email ou senha inválidos'
+        : rawMsg || 'Email ou senha inválidos';
       return jsonResponse({ error: message }, 401);
     }
 
-    // 3. Para conta administrativa validada: garante usuário, role admin e gera sessão real nova
-    const adminUser = await findOrCreateAdminUser(email, password);
-    if (adminUser?.id) {
-      await ensureAdminRole(adminUser.id);
-    }
+    // 3. Para conta administrativa validada: gera sessão diretamente via generate_link + verify
+    // Evita GET /auth/v1/admin/users quando o usuário já existe no Supabase
+    let freshSession;
+    try {
+      freshSession = await createFreshSessionViaAdminApi(email);
+    } catch (firstErr) {
+      const firstMsg = firstErr instanceof Error ? firstErr.message.toLowerCase() : '';
+      const maybeNotFound =
+        firstMsg.includes('not found') ||
+        firstMsg.includes('no rows') ||
+        firstMsg.includes('does not exist');
 
-    const freshSession = await createFreshSessionViaAdminApi(email);
+      if (!maybeNotFound) {
+        throw firstErr;
+      }
+
+      const adminUser = await findOrCreateAdminUser(email, password);
+      if (adminUser?.id) {
+        await ensureAdminRole(adminUser.id);
+      }
+      freshSession = await createFreshSessionViaAdminApi(email);
+    }
 
     if (freshSession?.user?.id) {
       await ensureAdminRole(freshSession.user.id);
