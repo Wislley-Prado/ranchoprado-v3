@@ -85,7 +85,7 @@ export const ReviewCard = ({
               <p className="text-xs font-semibold text-muted-foreground mb-1">
                 Resposta do Rancho
               </p>
-              <p className="text-sm">{resposta_admin}</p>
+              <p className="text-sm whitespace-pre-line">{resposta_admin}</p>
             </div>
           )}
         </CardContent>
