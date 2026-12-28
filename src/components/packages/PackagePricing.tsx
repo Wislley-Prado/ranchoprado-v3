@@ -20,6 +20,9 @@ interface PackagePricingProps {
   tier: 'vip' | 'luxo' | 'diamante';
   spotsLeft?: number;
   guarantees?: string[] | null;
+  reserveButtonText?: string | null;
+  whatsappButtonText?: string | null;
+  showWhatsAppButton?: boolean;
   onReserveClick: () => void;
   onWhatsAppClick: () => void;
   sticky?: boolean;
@@ -31,6 +34,9 @@ export const PackagePricing = ({
   discount,
   spotsLeft,
   guarantees,
+  reserveButtonText,
+  whatsappButtonText,
+  showWhatsAppButton = true,
   onReserveClick,
   onWhatsAppClick,
   sticky = true,
@@ -113,18 +119,20 @@ export const PackagePricing = ({
               className="w-full font-bold text-base sm:text-lg py-6 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white shadow-lg shadow-emerald-600/25 hover:shadow-xl hover:shadow-emerald-600/30 transition-all cursor-pointer"
               onClick={onReserveClick}
             >
-              Garantir Minha Vaga
+              {reserveButtonText?.trim() || 'Garantir Minha Vaga'}
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="w-full py-5 rounded-xl font-semibold border-2 border-emerald-600/30 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-600 hover:text-emerald-800 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-950/30 transition-all"
-              onClick={onWhatsAppClick}
-            >
-              <MessageCircle className="w-5 h-5 mr-2" />
-              Tirar Dúvidas no WhatsApp
-            </Button>
+            {showWhatsAppButton && (
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full py-5 rounded-xl font-semibold border-2 border-emerald-600/30 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-600 hover:text-emerald-800 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-950/30 transition-all"
+                onClick={onWhatsAppClick}
+              >
+                <MessageCircle className="w-5 h-5 mr-2" />
+                {whatsappButtonText?.trim() || 'Tirar Dúvidas no WhatsApp'}
+              </Button>
+            )}
           </div>
 
           {/* Dizeres / Garantias editáveis no Admin */}

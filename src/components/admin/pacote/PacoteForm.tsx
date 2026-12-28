@@ -25,8 +25,28 @@ import { RichTextEditor } from '@/components/admin/blog/RichTextEditor';
 import { CoordenadasHelper } from './CoordenadasHelper';
 import { supabase } from '@/integrations/supabase/client';
 import { DEFAULT_PACKAGE_GUARANTEES } from '@/components/packages/PackagePricing';
+import {
+  buildPacoteWhatsAppLink,
+  DEFAULT_PACOTE_CHECKOUT_CONFIG,
+  isMissingCheckoutColumnsError,
+  isValidOptionalHttpUrl,
+  normalizeOptionalUrl,
+  PACOTE_WHATSAPP_MESSAGE_TEMPLATES,
+  savePacoteCheckoutFallback,
+  type PacoteCheckoutConfig,
+} from '@/lib/pacoteCheckout';
+import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { Loader2, Plus, X } from 'lucide-react';
+import {
+  ArrowRight,
+  CreditCard,
+  ExternalLink,
+  Loader2,
+  MessageCircle,
+  Plus,
+  ShoppingCart,
+  X,
+} from 'lucide-react';
 
 const pacoteSchema = z.object({
   nome: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres'),
@@ -61,6 +81,27 @@ const pacoteSchema = z.object({
         message: 'Formato inválido. Use DDD + número (ex: 38988320108 ou 5538988320108)',
       }
     ),
+  checkout_url: z
+    .string()
+    .optional()
+    .nullable()
+    .or(z.literal(''))
+    .refine((val) => isValidOptionalHttpUrl(val), {
+      message: 'Informe uma URL válida para o checkout (ex: https://pay.hotmart.com/...)',
+    }),
+  checkout_texto_botao: z.string().max(60, 'Máximo de 60 caracteres').optional().nullable(),
+  checkout_nova_aba: z.boolean().default(true),
+  whatsapp_ativo: z.boolean().default(true),
+  whatsapp_url: z
+    .string()
+    .optional()
+    .nullable()
+    .or(z.literal(''))
+    .refine((val) => isValidOptionalHttpUrl(val), {
+      message: 'Informe um link válido do WhatsApp (ex: https://wa.me/5538988320108)',
+    }),
+  whatsapp_texto_botao: z.string().max(60, 'Máximo de 60 caracteres').optional().nullable(),
+  mensagem_whatsapp: z.string().max(500, 'Máximo de 500 caracteres').optional().nullable(),
   endereco_completo: z.string().optional().nullable(),
   latitude: z.number().optional().nullable().or(z.string().transform((val) => (val ? parseFloat(val) : undefined))),
   longitude: z.number().optional().nullable().or(z.string().transform((val) => (val ? parseFloat(val) : undefined))),
@@ -132,6 +173,17 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
       vagas_disponiveis: pacote?.vagas_disponiveis || undefined,
       tracking_code: pacote?.tracking_code || '',
       telefone_whatsapp: pacote?.telefone_whatsapp || '',
+      checkout_url: pacote?.checkout_url || '',
+      checkout_texto_botao:
+        pacote?.checkout_texto_botao || DEFAULT_PACOTE_CHECKOUT_CONFIG.checkout_texto_botao || 'Garantir Minha Vaga',
+      checkout_nova_aba: pacote?.checkout_nova_aba ?? true,
+      whatsapp_ativo: pacote?.whatsapp_ativo ?? true,
+      whatsapp_url: pacote?.whatsapp_url || '',
+      whatsapp_texto_botao:
+        pacote?.whatsapp_texto_botao ||
+        DEFAULT_PACOTE_CHECKOUT_CONFIG.whatsapp_texto_botao ||
+        'Tirar Dúvidas no WhatsApp',
+      mensagem_whatsapp: pacote?.mensagem_whatsapp || '',
       endereco_completo: pacote?.endereco_completo || '',
       latitude: pacote?.latitude ? Number(pacote.latitude) : undefined,
       longitude: pacote?.longitude ? Number(pacote.longitude) : undefined,
@@ -262,7 +314,21 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
     setIsSubmitting(true);
 
     try {
-      const pacoteData = {
+      const checkoutConfig: PacoteCheckoutConfig = {
+        checkout_url: normalizeOptionalUrl(data.checkout_url),
+        checkout_texto_botao:
+          data.checkout_texto_botao?.trim() ||
+          DEFAULT_PACOTE_CHECKOUT_CONFIG.checkout_texto_botao,
+        checkout_nova_aba: data.checkout_nova_aba ?? true,
+        whatsapp_ativo: data.whatsapp_ativo ?? true,
+        whatsapp_url: normalizeOptionalUrl(data.whatsapp_url),
+        whatsapp_texto_botao:
+          data.whatsapp_texto_botao?.trim() ||
+          DEFAULT_PACOTE_CHECKOUT_CONFIG.whatsapp_texto_botao,
+        mensagem_whatsapp: data.mensagem_whatsapp?.trim() || null,
+      };
+
+      const basePacoteData = {
         nome: data.nome,
         slug: data.slug,
         descricao: data.descricao || null,
@@ -280,7 +346,7 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
         vagas_disponiveis: data.vagas_disponiveis || null,
         tracking_code: data.tracking_code || null,
         video_youtube: data.video_youtube || null,
-        telefone_whatsapp: data.telefone_whatsapp || null,
+        telefone_whatsapp: data.telefone_whatsapp?.trim() || null,
         endereco_completo: data.endereco_completo || null,
         latitude: data.latitude || null,
         longitude: data.longitude || null,
@@ -289,26 +355,60 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
         garantias: garantias.map((g) => g.trim()).filter(Boolean),
       };
 
+      const fullPacoteData = {
+        ...basePacoteData,
+        ...checkoutConfig,
+      };
+
+      let savedPacoteId: string;
+
       if (pacote) {
         const { error } = await supabase
           .from('pacotes')
-          .update(pacoteData)
+          .update(fullPacoteData as any)
           .eq('id', pacote.id);
 
-        if (error) throw error;
+        if (error) {
+          if (isMissingCheckoutColumnsError(error)) {
+            const { error: fallbackError } = await supabase
+              .from('pacotes')
+              .update(basePacoteData)
+              .eq('id', pacote.id);
+            if (fallbackError) throw fallbackError;
+          } else {
+            throw error;
+          }
+        }
 
-        await uploadImages(pacote.id);
+        savedPacoteId = pacote.id;
+        await savePacoteCheckoutFallback(savedPacoteId, checkoutConfig);
+        await uploadImages(savedPacoteId);
         toast.success('Pacote atualizado com sucesso!');
       } else {
         const { data: newPacote, error } = await supabase
           .from('pacotes')
-          .insert([pacoteData])
+          .insert([fullPacoteData as any])
           .select()
           .single();
 
-        if (error) throw error;
+        if (error) {
+          if (isMissingCheckoutColumnsError(error)) {
+            const { data: fallbackPacote, error: fallbackError } = await supabase
+              .from('pacotes')
+              .insert([basePacoteData])
+              .select()
+              .single();
+            if (fallbackError) throw fallbackError;
+            savedPacoteId = fallbackPacote.id;
+          } else {
+            throw error;
+          }
+        } else {
+          savedPacoteId = newPacote.id;
+        }
 
-        await uploadImages(newPacote.id);
+        await savePacoteCheckoutFallback(savedPacoteId, checkoutConfig);
+        await uploadImages(savedPacoteId);
         toast.success('Pacote criado com sucesso!');
       }
 
@@ -331,9 +431,13 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
         <Tabs defaultValue="basico" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 h-auto">
             <TabsTrigger value="basico">Básico</TabsTrigger>
             <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
+            <TabsTrigger value="checkout" className="gap-1.5">
+              <ShoppingCart className="w-3.5 h-3.5" />
+              Checkout & WhatsApp
+            </TabsTrigger>
             <TabsTrigger value="imagens">Imagens</TabsTrigger>
             <TabsTrigger value="tracking">Tracking</TabsTrigger>
           </TabsList>
@@ -833,30 +937,6 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
 
             <Separator className="my-6" />
 
-            {/* WhatsApp */}
-            <FormField
-              control={form.control}
-              name="telefone_whatsapp"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>WhatsApp para Contato (Opcional)</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      placeholder="5538999999999 (apenas números com DDD)"
-                      maxLength={13}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Número específico para este pacote. Se deixar vazio, será usado o WhatsApp padrão do site
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <Separator className="my-6" />
-
             {/* Localização */}
             <div className="space-y-4">
               <div className="rounded-lg border p-4 bg-muted/50">
@@ -942,6 +1022,326 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
                     </FormItem>
                   )}
                 />
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="checkout" className="space-y-6">
+            {/* Bloco 1: Checkout (Botão Principal) */}
+            <div className="rounded-xl border p-5 space-y-5 bg-card">
+              <div className="flex items-start gap-3">
+                <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-600 shrink-0">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-base font-semibold text-foreground">
+                    Link de Checkout (Botão Principal)
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    Cole aqui o link de pagamento direto (Mercado Pago, Asaas, Hotmart, Kiwify, Stripe, PagSeguro, etc.). Se ficar vazio, o botão principal direciona para o WhatsApp com mensagem de reserva.
+                  </p>
+                </div>
+              </div>
+
+              <FormField
+                control={form.control}
+                name="checkout_url"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>URL do Checkout (Opcional)</FormLabel>
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Input
+                          {...field}
+                          value={field.value || ''}
+                          type="url"
+                          placeholder="https://pay.exemplo.com.br/seu-pacote"
+                        />
+                      </FormControl>
+                      {field.value?.trim() && isValidOptionalHttpUrl(field.value) && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="shrink-0 gap-1.5"
+                          onClick={() => {
+                            const target = normalizeOptionalUrl(field.value);
+                            if (target) window.open(target, '_blank', 'noopener,noreferrer');
+                          }}
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          Testar
+                        </Button>
+                      )}
+                    </div>
+                    <FormDescription>
+                      Ao clicar no botão principal, dispara o evento <code>InitiateCheckout</code> do Pixel (se configurado) e abre este link.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <FormField
+                  control={form.control}
+                  name="checkout_texto_botao"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Texto do Botão Principal</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          value={field.value || ''}
+                          placeholder="Garantir Minha Vaga"
+                          maxLength={60}
+                        />
+                      </FormControl>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {[
+                          'Garantir Minha Vaga',
+                          'Comprar Agora',
+                          'Pagar e Reservar',
+                          'Reservar no WhatsApp',
+                        ].map((sug) => (
+                          <button
+                            key={sug}
+                            type="button"
+                            onClick={() => form.setValue('checkout_texto_botao', sug)}
+                            className="text-[11px] px-2 py-0.5 rounded-full border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            {sug}
+                          </button>
+                        ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="checkout_nova_aba"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between gap-4 rounded-lg border p-3.5 bg-muted/20 md:mt-6">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-sm font-medium">
+                          Abrir checkout em nova aba
+                        </FormLabel>
+                        <FormDescription className="text-xs">
+                          Mantém o site aberto enquanto o cliente paga
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Bloco 2: Botão do WhatsApp */}
+            <div className="rounded-xl border p-5 space-y-5 bg-card">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg bg-green-500/10 text-green-600 shrink-0">
+                    <MessageCircle className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-semibold text-foreground">
+                      Botão do WhatsApp (Atendimento / Dúvidas)
+                    </h3>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
+                      Configure número exclusivo, link direto ou mensagem personalizada para o botão de WhatsApp deste pacote.
+                    </p>
+                  </div>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="whatsapp_ativo"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center gap-2.5 space-y-0 shrink-0">
+                      <FormLabel className="text-sm font-medium">
+                        {field.value ? 'Botão Visível' : 'Botão Oculto'}
+                      </FormLabel>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="telefone_whatsapp"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Número do WhatsApp (Opcional)</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          value={field.value || ''}
+                          placeholder="5538988320108 (DDD + número)"
+                          maxLength={15}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Se vazio, usa o WhatsApp padrão configurado no site.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="whatsapp_url"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Link Direto do WhatsApp (Opcional)</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          value={field.value || ''}
+                          type="url"
+                          placeholder="https://wa.me/5538988320108 ou link de grupo"
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Se preenchido, tem prioridade sobre o número e mensagem abaixo.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="whatsapp_texto_botao"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Texto do Botão do WhatsApp</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        value={field.value || ''}
+                        placeholder="Tirar Dúvidas no WhatsApp"
+                        maxLength={60}
+                      />
+                    </FormControl>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {[
+                        'Tirar Dúvidas no WhatsApp',
+                        'Falar com Especialista',
+                        'Reservar pelo WhatsApp',
+                        'Consultar Datas no WhatsApp',
+                      ].map((sug) => (
+                        <button
+                          key={sug}
+                          type="button"
+                          onClick={() => form.setValue('whatsapp_texto_botao', sug)}
+                          className="text-[11px] px-2 py-0.5 rounded-full border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          {sug}
+                        </button>
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="mensagem_whatsapp"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <FormLabel>Mensagem Pré-preenchida do WhatsApp (Opcional)</FormLabel>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-7 text-xs gap-1.5"
+                        onClick={() => {
+                          const testUrl = buildPacoteWhatsAppLink({
+                            pacoteNome: form.getValues('nome') || 'Pacote de Pesca',
+                            telefonePacote: form.getValues('telefone_whatsapp'),
+                            whatsappUrl: form.getValues('whatsapp_url'),
+                            mensagem: form.getValues('mensagem_whatsapp'),
+                          });
+                          window.open(testUrl, '_blank', 'noopener,noreferrer');
+                        }}
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        Testar WhatsApp
+                      </Button>
+                    </div>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        value={field.value || ''}
+                        rows={3}
+                        placeholder='Ex: Olá! Quero garantir minha vaga no pacote "{pacote}".'
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Use <code>{'{pacote}'}</code> para inserir o nome do pacote automaticamente. Modelos prontos:
+                    </FormDescription>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {PACOTE_WHATSAPP_MESSAGE_TEMPLATES.map((tpl) => (
+                        <button
+                          key={tpl.label}
+                          type="button"
+                          onClick={() => form.setValue('mensagem_whatsapp', tpl.text)}
+                          className="text-xs px-2.5 py-1 rounded-full border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          {tpl.label}
+                        </button>
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            {/* Bloco 3: Prévia ao vivo dos CTAs */}
+            <div className="rounded-xl border border-dashed p-5 bg-muted/20 space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Prévia dos Botões na Página do Pacote
+                </span>
+                <div className="flex items-center gap-2">
+                  <Badge variant={form.watch('checkout_url')?.trim() ? 'default' : 'secondary'}>
+                    {form.watch('checkout_url')?.trim()
+                      ? 'Principal: Link de Checkout'
+                      : 'Principal: WhatsApp (Reserva)'}
+                  </Badge>
+                  <Badge variant={form.watch('whatsapp_ativo') ? 'outline' : 'secondary'}>
+                    {form.watch('whatsapp_ativo') ? 'WhatsApp: Ativo' : 'WhatsApp: Oculto'}
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="max-w-sm mx-auto space-y-2.5 bg-card p-4 rounded-xl border shadow-sm">
+                <div className="w-full font-bold text-sm py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white shadow flex items-center justify-center gap-2">
+                  <span>{form.watch('checkout_texto_botao')?.trim() || 'Garantir Minha Vaga'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+
+                {form.watch('whatsapp_ativo') && (
+                  <div className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm border-2 border-emerald-600/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center gap-2">
+                    <MessageCircle className="w-4 h-4" />
+                    <span>
+                      {form.watch('whatsapp_texto_botao')?.trim() || 'Tirar Dúvidas no WhatsApp'}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </TabsContent>

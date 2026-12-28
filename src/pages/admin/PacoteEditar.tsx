@@ -8,6 +8,10 @@ import { PacoteForm } from '@/components/admin/pacote/PacoteForm';
 import { supabase } from '@/integrations/supabase/client';
 import { useInvalidateCache } from '@/hooks/useOptimizedData';
 import {
+  fetchPacoteCheckoutFallback,
+  resolvePacoteCheckoutConfig,
+} from '@/lib/pacoteCheckout';
+import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -25,14 +29,18 @@ const PacoteEditar = () => {
   const { data: pacote, isLoading, error } = useQuery({
     queryKey: ['pacote', id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('pacotes')
-        .select('*, pacote_imagens(*)')
-        .eq('id', id)
-        .single();
+      const [{ data, error }, checkoutFallback] = await Promise.all([
+        supabase
+          .from('pacotes')
+          .select('*, pacote_imagens(*)')
+          .eq('id', id)
+          .single(),
+        id ? fetchPacoteCheckoutFallback(id) : Promise.resolve(null),
+      ]);
 
       if (error) throw error;
-      return data;
+      const checkout = resolvePacoteCheckoutConfig(data as any, checkoutFallback);
+      return { ...data, ...checkout };
     },
   });
 

@@ -33,7 +33,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { usePacoteBySlug } from '@/hooks/useOptimizedData';
+import { usePacoteBySlug, useSiteSettings } from '@/hooks/useOptimizedData';
+import { buildPacoteWhatsAppLink } from '@/lib/pacoteCheckout';
 import { ShareButtons } from '@/components/ShareButtons';
 import { SITE_CONFIG } from '@/lib/constants';
 import { stripHtml, formatSeoTitle, formatSeoDescription } from '@/lib/htmlUtils';
@@ -49,6 +50,7 @@ const PacoteDetalhes = () => {
   const navigate = useNavigate();
 
   const { data: pacoteData, isLoading: loading } = usePacoteBySlug(slug);
+  const { data: siteSettings } = useSiteSettings();
 
   const pacote = useMemo(() => {
     if (!pacoteData) return null;
@@ -75,6 +77,13 @@ const PacoteDetalhes = () => {
       video_youtube: pacoteData.video_youtube,
       tracking_code: pacoteData.tracking_code,
       telefone_whatsapp: pacoteData.telefone_whatsapp,
+      checkout_url: pacoteData.checkout_url ?? null,
+      checkout_texto_botao: pacoteData.checkout_texto_botao ?? null,
+      checkout_nova_aba: pacoteData.checkout_nova_aba ?? true,
+      whatsapp_ativo: pacoteData.whatsapp_ativo ?? true,
+      whatsapp_url: pacoteData.whatsapp_url ?? null,
+      whatsapp_texto_botao: pacoteData.whatsapp_texto_botao ?? null,
+      mensagem_whatsapp: pacoteData.mensagem_whatsapp ?? null,
       endereco_completo: pacoteData.endereco_completo,
       latitude: pacoteData.latitude,
       longitude: pacoteData.longitude,
@@ -85,8 +94,6 @@ const PacoteDetalhes = () => {
       })),
     };
   }, [pacoteData]);
-
-  const whatsappPadrao = '5538988320108';
 
   usePacoteAnalytics(pacote?.id || '', 'visualizacao');
 
@@ -109,16 +116,9 @@ const PacoteDetalhes = () => {
     }
   }, [loading, pacote, navigate]);
 
-  const formatWhatsAppNumber = (raw?: string | null) => {
-    const digits = (raw || '').replace(/\D/g, '');
-    if (!digits) return whatsappPadrao;
-    if (digits.startsWith('55') && digits.length >= 12) return digits;
-    if (digits.length === 10 || digits.length === 11) return `55${digits}`;
-    return digits;
-  };
-
   const handleWhatsAppClick = () => {
-    if (pacote?.tracking_code) {
+    if (!pacote) return;
+    if (pacote.tracking_code) {
       dispararPixel(pacote.tracking_code, 'Contact', {
         content_name: pacote.nome,
         content_id: pacote.id,
@@ -126,13 +126,20 @@ const PacoteDetalhes = () => {
       });
     }
 
-    const telefone = formatWhatsAppNumber(pacote?.telefone_whatsapp);
-    const mensagem = `Olá! Gostaria de saber mais informações sobre o pacote "${pacote?.nome}"`;
-    window.open(`https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`, '_blank');
+    const whatsappHref = buildPacoteWhatsAppLink({
+      pacoteNome: pacote.nome,
+      telefonePacote: pacote.telefone_whatsapp,
+      telefoneSite: siteSettings?.whatsapp_numero,
+      whatsappUrl: pacote.whatsapp_url,
+      mensagem: pacote.mensagem_whatsapp,
+      intent: 'question',
+    });
+    window.open(whatsappHref, '_blank', 'noopener,noreferrer');
   };
 
   const handleReservarClick = () => {
-    if (pacote?.tracking_code) {
+    if (!pacote) return;
+    if (pacote.tracking_code) {
       dispararPixel(pacote.tracking_code, 'InitiateCheckout', {
         content_name: pacote.nome,
         content_id: pacote.id,
@@ -141,7 +148,25 @@ const PacoteDetalhes = () => {
         currency: 'BRL',
       });
     }
-    handleWhatsAppClick();
+
+    if (pacote.checkout_url) {
+      if (pacote.checkout_nova_aba !== false) {
+        window.open(pacote.checkout_url, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = pacote.checkout_url;
+      }
+      return;
+    }
+
+    const reserveWhatsappHref = buildPacoteWhatsAppLink({
+      pacoteNome: pacote.nome,
+      telefonePacote: pacote.telefone_whatsapp,
+      telefoneSite: siteSettings?.whatsapp_numero,
+      whatsappUrl: pacote.whatsapp_url,
+      mensagem: pacote.mensagem_whatsapp,
+      intent: 'reserve',
+    });
+    window.open(reserveWhatsappHref, '_blank', 'noopener,noreferrer');
   };
 
   const getTier = (): 'vip' | 'luxo' | 'diamante' => {
@@ -219,15 +244,28 @@ const PacoteDetalhes = () => {
             <ArrowLeft className="w-4 h-4" />
             Voltar para pacotes
           </Button>
-          <Button
-            size="sm"
-            onClick={handleWhatsAppClick}
-            className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">Tirar dúvidas no WhatsApp</span>
-            <span className="sm:hidden">WhatsApp</span>
-          </Button>
+          {pacote.whatsapp_ativo ? (
+            <Button
+              size="sm"
+              onClick={handleWhatsAppClick}
+              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">
+                {pacote.whatsapp_texto_botao || 'Tirar dúvidas no WhatsApp'}
+              </span>
+              <span className="sm:hidden">WhatsApp</span>
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              onClick={handleReservarClick}
+              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>{pacote.checkout_texto_botao || 'Garantir Minha Vaga'}</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -518,6 +556,9 @@ const PacoteDetalhes = () => {
                 discount={pacote.desconto_avista}
                 spotsLeft={pacote.vagas_disponiveis}
                 guarantees={pacote.garantias}
+                reserveButtonText={pacote.checkout_texto_botao}
+                whatsappButtonText={pacote.whatsapp_texto_botao}
+                showWhatsAppButton={pacote.whatsapp_ativo}
                 onReserveClick={handleReservarClick}
                 onWhatsAppClick={handleWhatsAppClick}
               />

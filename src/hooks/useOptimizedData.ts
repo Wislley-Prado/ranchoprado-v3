@@ -9,6 +9,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { cachedQuery, TTL, invalidateCacheByPrefix } from '@/lib/cacheService';
 import { PAGE_BOTTOM_POSITIONS } from '@/lib/adPositions';
 import { fetchAnuncioButtonColorsMap, normalizeHexColor } from '@/lib/adButtonColors';
+import {
+  fetchPacoteCheckoutFallback,
+  fetchPacoteCheckoutMap,
+  resolvePacoteCheckoutConfig,
+} from '@/lib/pacoteCheckout';
 
 // ============= TYPES =============
 
@@ -66,6 +71,13 @@ export interface PacoteWithImages {
   video_youtube?: string;
   tracking_code?: string;
   telefone_whatsapp?: string;
+  checkout_url?: string | null;
+  checkout_texto_botao?: string | null;
+  checkout_nova_aba?: boolean;
+  whatsapp_ativo?: boolean;
+  whatsapp_url?: string | null;
+  whatsapp_texto_botao?: string | null;
+  mensagem_whatsapp?: string | null;
   endereco_completo?: string;
   latitude?: number;
   longitude?: number;
@@ -367,51 +379,58 @@ export const usePacotes = (onlyActive = true) => {
           query = query.eq('ativo', true);
         }
 
-        const { data, error } = await query;
+        const [{ data, error }, checkoutMap] = await Promise.all([
+          query,
+          fetchPacoteCheckoutMap(),
+        ]);
         if (error) throw error;
 
-        return (data || []).map(pacote => ({
-          id: pacote.id,
-          nome: pacote.nome,
-          slug: pacote.slug,
-          descricao: pacote.descricao || '',
-          preco: Number(pacote.preco),
-          duracao: pacote.duracao,
-          pessoas: pacote.pessoas,
-          rating: Number(pacote.rating),
-          tipo: pacote.tipo,
-          caracteristicas: pacote.caracteristicas || [],
-          inclusos: pacote.inclusos || [],
-          garantias: (pacote as any).garantias ?? null,
-          ativo: pacote.ativo,
-          popular: pacote.popular,
-          destaque: pacote.destaque,
-          parcelas_quantidade: pacote.parcelas_quantidade,
-          parcela_valor: pacote.parcela_valor ? Number(pacote.parcela_valor) : undefined,
-          desconto_avista: pacote.desconto_avista ? Number(pacote.desconto_avista) : undefined,
-          vagas_disponiveis: pacote.vagas_disponiveis,
-          video_youtube: pacote.video_youtube,
-          tracking_code: pacote.tracking_code,
-          telefone_whatsapp: pacote.telefone_whatsapp,
-          endereco_completo: pacote.endereco_completo,
-          latitude: pacote.latitude,
-          longitude: pacote.longitude,
-          imagens: (pacote.pacote_imagens || [])
-            .sort((a: { ordem: number; principal: boolean }, b: { ordem: number; principal: boolean }) => {
-              // Principal image always comes first
-              if (a.principal && !b.principal) return -1;
-              if (!a.principal && b.principal) return 1;
-              // Then sort by ordem
-              return a.ordem - b.ordem;
-            })
-            .map((img: { id: string; url: string; alt_text?: string; principal: boolean; ordem: number }) => ({
-              id: img.id,
-              url: img.url,
-              alt_text: img.alt_text,
-              principal: img.principal,
-              ordem: img.ordem,
-            })),
-        }));
+        return (data || []).map(pacote => {
+          const checkout = resolvePacoteCheckoutConfig(pacote as any, checkoutMap[pacote.id]);
+          return {
+            id: pacote.id,
+            nome: pacote.nome,
+            slug: pacote.slug,
+            descricao: pacote.descricao || '',
+            preco: Number(pacote.preco),
+            duracao: pacote.duracao,
+            pessoas: pacote.pessoas,
+            rating: Number(pacote.rating),
+            tipo: pacote.tipo,
+            caracteristicas: pacote.caracteristicas || [],
+            inclusos: pacote.inclusos || [],
+            garantias: (pacote as any).garantias ?? null,
+            ativo: pacote.ativo,
+            popular: pacote.popular,
+            destaque: pacote.destaque,
+            parcelas_quantidade: pacote.parcelas_quantidade,
+            parcela_valor: pacote.parcela_valor ? Number(pacote.parcela_valor) : undefined,
+            desconto_avista: pacote.desconto_avista ? Number(pacote.desconto_avista) : undefined,
+            vagas_disponiveis: pacote.vagas_disponiveis,
+            video_youtube: pacote.video_youtube,
+            tracking_code: pacote.tracking_code,
+            telefone_whatsapp: pacote.telefone_whatsapp,
+            ...checkout,
+            endereco_completo: pacote.endereco_completo,
+            latitude: pacote.latitude,
+            longitude: pacote.longitude,
+            imagens: (pacote.pacote_imagens || [])
+              .sort((a: { ordem: number; principal: boolean }, b: { ordem: number; principal: boolean }) => {
+                // Principal image always comes first
+                if (a.principal && !b.principal) return -1;
+                if (!a.principal && b.principal) return 1;
+                // Then sort by ordem
+                return a.ordem - b.ordem;
+              })
+              .map((img: { id: string; url: string; alt_text?: string; principal: boolean; ordem: number }) => ({
+                id: img.id,
+                url: img.url,
+                alt_text: img.alt_text,
+                principal: img.principal,
+                ordem: img.ordem,
+              })),
+          };
+        });
       }
     ),
     {
@@ -456,6 +475,9 @@ export const usePacoteBySlug = (slug: string | undefined) => {
         if (error) throw error;
         if (!data) return null;
 
+        const checkoutFallback = await fetchPacoteCheckoutFallback(data.id);
+        const checkout = resolvePacoteCheckoutConfig(data as any, checkoutFallback);
+
         return {
           id: data.id,
           nome: data.nome,
@@ -479,6 +501,7 @@ export const usePacoteBySlug = (slug: string | undefined) => {
           video_youtube: data.video_youtube,
           tracking_code: data.tracking_code,
           telefone_whatsapp: data.telefone_whatsapp,
+          ...checkout,
           endereco_completo: data.endereco_completo,
           latitude: data.latitude,
           longitude: data.longitude,
