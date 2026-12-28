@@ -39,7 +39,7 @@ export const FAQSection = () => {
                     {faq.pergunta}
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">
-                    <p>{faq.resposta}</p>
+                    <p className="whitespace-pre-line">{faq.resposta}</p>
                     <FAQVoteButtons faqId={faq.id} />
                   </AccordionContent>
                 </AccordionItem>

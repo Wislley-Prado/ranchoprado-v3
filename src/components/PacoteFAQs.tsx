@@ -81,7 +81,7 @@ export const PacoteFAQs = ({ pacoteId }: PacoteFAQsProps) => {
           </AccordionTrigger>
           <AccordionContent className="text-muted-foreground pb-5 pt-1">
             <div className="pl-8 space-y-3">
-              <p className="leading-relaxed">{faq.resposta}</p>
+              <p className="leading-relaxed whitespace-pre-line">{faq.resposta}</p>
               <FAQVoteButtons faqId={faq.id} />
             </div>
           </AccordionContent>
