@@ -50,6 +50,13 @@ import {
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { AD_POSITIONS, getAdPositionLabel, PAGE_BOTTOM_POSITIONS } from '@/lib/adPositions';
+import {
+  deleteAnuncioButtonColorFallback,
+  fetchAnuncioButtonColorsMap,
+  isMissingCorBotaoColumnError,
+  normalizeHexColor,
+  saveAnuncioButtonColorFallback,
+} from '@/lib/adButtonColors';
 import { invalidateCacheByPrefix } from '@/lib/cacheService';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -61,6 +68,7 @@ interface Anuncio {
   imagem_url: string | null;
   link_url: string | null;
   texto_botao: string | null;
+  cor_botao?: string | null;
   tipo: string;
   posicao: string;
   ativo: boolean;
@@ -99,13 +107,21 @@ export default function Anuncios() {
 
   const fetchAnuncios = async () => {
     try {
-      const { data, error } = await supabase
-        .from('anuncios')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const [{ data, error }, fallbackColors] = await Promise.all([
+        supabase
+          .from('anuncios')
+          .select('*')
+          .order('created_at', { ascending: false }),
+        fetchAnuncioButtonColorsMap(),
+      ]);
 
       if (error) throw error;
-      setAnuncios((data || []) as Anuncio[]);
+      setAnuncios(
+        ((data || []) as Anuncio[]).map((item) => ({
+          ...item,
+          cor_botao: normalizeHexColor(item.cor_botao) ?? fallbackColors[item.id] ?? null,
+        }))
+      );
     } catch (error) {
       console.error('Erro ao buscar anúncios:', error);
       toast.error('Erro ao carregar anúncios');
@@ -136,7 +152,8 @@ export default function Anuncios() {
 
     setIsDuplicating(true);
     try {
-      const rows = selectedPositions.map((posicao) => ({
+      const sourceColor = normalizeHexColor(duplicateSource.cor_botao);
+      const baseRows = selectedPositions.map((posicao) => ({
         titulo: duplicateTitle.trim() || duplicateSource.titulo,
         subtitulo: duplicateSource.subtitulo,
         descricao: duplicateSource.descricao,
@@ -159,8 +176,32 @@ export default function Anuncios() {
         imovel_localizacao: duplicateSource.imovel_localizacao,
       }));
 
-      const { error } = await supabase.from('anuncios').insert(rows as any);
-      if (error) throw error;
+      const rowsWithColor = baseRows.map((row) => ({ ...row, cor_botao: sourceColor }));
+      const { data: insertedRows, error } = await supabase
+        .from('anuncios')
+        .insert(rowsWithColor as any)
+        .select('id');
+
+      if (error) {
+        if (isMissingCorBotaoColumnError(error)) {
+          const { data: fallbackRows, error: fallbackError } = await supabase
+            .from('anuncios')
+            .insert(baseRows as any)
+            .select('id');
+          if (fallbackError) throw fallbackError;
+          if (sourceColor && Array.isArray(fallbackRows)) {
+            await Promise.all(
+              fallbackRows.map((r: any) => saveAnuncioButtonColorFallback(r.id, sourceColor))
+            );
+          }
+        } else {
+          throw error;
+        }
+      } else if (sourceColor && Array.isArray(insertedRows)) {
+        await Promise.all(
+          insertedRows.map((r: any) => saveAnuncioButtonColorFallback(r.id, sourceColor).catch(() => {}))
+        );
+      }
 
       invalidateCacheByPrefix('anuncios');
       queryClient.invalidateQueries(['anuncios']);
@@ -187,6 +228,7 @@ export default function Anuncios() {
 
       if (error) throw error;
 
+      await deleteAnuncioButtonColorFallback(deleteId);
       invalidateCacheByPrefix('anuncios');
       queryClient.invalidateQueries(['anuncios']);
       toast.success('Anúncio excluído com sucesso');

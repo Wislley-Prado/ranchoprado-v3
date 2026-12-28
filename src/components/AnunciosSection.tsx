@@ -9,6 +9,7 @@ import { useAnuncios, Anuncio } from '@/hooks/useOptimizedData';
 import useEmblaCarousel from 'embla-carousel-react';
 import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
 import type { AdPosition } from '@/lib/adPositions';
+import { getAdCtaButtonStyle } from '@/lib/adButtonColors';
 
 interface AnunciosSectionProps {
   posicao: AdPosition;
@@ -216,6 +217,9 @@ export const AnunciosSection = ({ posicao }: AnunciosSectionProps) => {
   };
 
   const renderAnuncio = (anuncio: Anuncio) => {
+    const customCtaStyle = getAdCtaButtonStyle(anuncio.cor_botao);
+    const hasCustomCtaColor = Boolean(customCtaStyle);
+
     // Banner Principal (Hero Style)
     if (anuncio.tipo === 'banner_principal') {
       return (
@@ -256,7 +260,12 @@ export const AnunciosSection = ({ posicao }: AnunciosSectionProps) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => registerClick(anuncio)}
-                  className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 h-12 md:h-14 px-6 md:px-8 rounded-xl text-sm md:text-base font-bold transition-all duration-300 touch-manipulation shadow-lg hover:shadow-xl hover:scale-[1.02]"
+                  style={customCtaStyle}
+                  className={`inline-flex items-center justify-center gap-2 h-12 md:h-14 px-6 md:px-8 rounded-xl text-sm md:text-base font-bold transition-all duration-300 touch-manipulation shadow-lg hover:shadow-xl hover:scale-[1.02] ${
+                    hasCustomCtaColor
+                      ? 'ad-cta-custom'
+                      : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  }`}
                 >
                   {anuncio.texto_botao}
                   <ExternalLink className="w-4 h-4 md:w-5 md:h-5" />
@@ -350,7 +359,12 @@ export const AnunciosSection = ({ posicao }: AnunciosSectionProps) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => registerClick(anuncio)}
-                  className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 md:h-11 px-5 md:px-6 rounded-lg text-sm font-bold transition-all duration-300 w-full md:w-fit touch-manipulation shadow-md hover:shadow-lg active:scale-[0.98]"
+                  style={customCtaStyle}
+                  className={`inline-flex items-center justify-center gap-2 h-10 md:h-11 px-5 md:px-6 rounded-lg text-sm font-bold transition-all duration-300 w-full md:w-fit touch-manipulation shadow-md hover:shadow-lg active:scale-[0.98] ${
+                    hasCustomCtaColor
+                      ? 'ad-cta-custom'
+                      : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  }`}
                 >
                   {anuncio.texto_botao}
                   <ExternalLink className="w-4 h-4" />
@@ -402,7 +416,12 @@ export const AnunciosSection = ({ posicao }: AnunciosSectionProps) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => registerClick(anuncio)}
-                  className="inline-flex items-center justify-center gap-2 bg-white text-foreground hover:bg-white/90 h-12 md:h-14 px-6 md:px-8 rounded-xl text-sm md:text-base font-bold transition-all duration-300 touch-manipulation shadow-lg hover:shadow-xl hover:scale-[1.02]"
+                  style={customCtaStyle}
+                  className={`inline-flex items-center justify-center gap-2 h-12 md:h-14 px-6 md:px-8 rounded-xl text-sm md:text-base font-bold transition-all duration-300 touch-manipulation shadow-lg hover:shadow-xl hover:scale-[1.02] ${
+                    hasCustomCtaColor
+                      ? 'ad-cta-custom'
+                      : 'bg-white text-foreground hover:bg-white/90'
+                  }`}
                 >
                   {anuncio.texto_botao}
                   <ExternalLink className="w-4 h-4 md:w-5 md:h-5" />

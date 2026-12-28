@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           ativo: boolean
           cliques: number
+          cor_botao: string | null
           created_at: string
           data_fim: string | null
           data_inicio: string | null
@@ -43,6 +44,7 @@ export type Database = {
         Insert: {
           ativo?: boolean
           cliques?: number
+          cor_botao?: string | null
           created_at?: string
           data_fim?: string | null
           data_inicio?: string | null
@@ -68,6 +70,7 @@ export type Database = {
         Update: {
           ativo?: boolean
           cliques?: number
+          cor_botao?: string | null
           created_at?: string
           data_fim?: string | null
           data_inicio?: string | null

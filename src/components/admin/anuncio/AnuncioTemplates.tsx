@@ -16,6 +16,7 @@ interface Template {
     duracao_exibicao: number;
     ordem: number;
     texto_botao: string;
+    cor_botao?: string;
   };
   preview: {
     cores: string;
@@ -41,6 +42,7 @@ const templates: Template[] = [
       duracao_exibicao: 12,
       ordem: 5,
       texto_botao: 'Ver Propriedade',
+      cor_botao: '#16A34A',
     },
     preview: {
       cores: 'bg-gradient-to-r from-green-600 to-emerald-600',
@@ -59,6 +61,7 @@ const templates: Template[] = [
       duracao_exibicao: 5,
       ordem: 0,
       texto_botao: 'Aproveitar Agora',
+      cor_botao: '#DC2626',
     },
     preview: {
       cores: 'bg-gradient-to-r from-red-500 to-orange-500',
@@ -77,6 +80,7 @@ const templates: Template[] = [
       duracao_exibicao: 12,
       ordem: 5,
       texto_botao: 'Saiba Mais',
+      cor_botao: '#2563EB',
     },
     preview: {
       cores: 'bg-gradient-to-r from-blue-600 to-indigo-600',
@@ -95,6 +99,7 @@ const templates: Template[] = [
       duracao_exibicao: 10,
       ordem: 3,
       texto_botao: 'Conhecer',
+      cor_botao: '#7C3AED',
     },
     preview: {
       cores: 'bg-gradient-to-r from-purple-600 to-pink-600',
@@ -113,6 +118,7 @@ const templates: Template[] = [
       duracao_exibicao: 8,
       ordem: 1,
       texto_botao: 'Participar',
+      cor_botao: '#16A34A',
     },
     preview: {
       cores: 'bg-gradient-to-r from-emerald-500 to-teal-500',
@@ -131,6 +137,7 @@ const templates: Template[] = [
       duracao_exibicao: 7,
       ordem: 0,
       texto_botao: 'Ver Ofertas',
+      cor_botao: '#EA580C',
     },
     preview: {
       cores: 'bg-gradient-to-r from-amber-500 to-red-600',

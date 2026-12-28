@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { cachedQuery, TTL, invalidateCacheByPrefix } from '@/lib/cacheService';
 import { PAGE_BOTTOM_POSITIONS } from '@/lib/adPositions';
+import { fetchAnuncioButtonColorsMap, normalizeHexColor } from '@/lib/adButtonColors';
 
 // ============= TYPES =============
 
@@ -86,6 +87,7 @@ export interface Anuncio {
   imagem_url: string;
   link_url?: string;
   texto_botao?: string;
+  cor_botao?: string | null;
   tipo: string;
   posicao: string;
   ativo: boolean;
@@ -523,14 +525,20 @@ export const useAllAnuncios = () => {
       'anuncios_all',
       TTL.SEMI_DYNAMIC,
       async () => {
-        const { data, error } = await supabase
-          .from('anuncios')
-          .select('*')
-          .eq('ativo', true)
-          .order('ordem', { ascending: true });
+        const [{ data, error }, fallbackColors] = await Promise.all([
+          supabase
+            .from('anuncios')
+            .select('*')
+            .eq('ativo', true)
+            .order('ordem', { ascending: true }),
+          fetchAnuncioButtonColorsMap(),
+        ]);
 
         if (error) throw error;
-        return data || [];
+        return (data || []).map((item: any) => ({
+          ...item,
+          cor_botao: normalizeHexColor(item.cor_botao) ?? fallbackColors[item.id] ?? null,
+        }));
       }
     ),
     {

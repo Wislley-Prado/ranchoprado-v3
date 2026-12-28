@@ -11,7 +11,14 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { ArrowLeft, Save } from 'lucide-react';
 import { ImageUploader } from '@/components/admin/anuncio/ImageUploader';
+import { ButtonColorPicker } from '@/components/admin/anuncio/ButtonColorPicker';
 import { AD_POSITIONS } from '@/lib/adPositions';
+import {
+  fetchAnuncioButtonColorFallback,
+  isMissingCorBotaoColumnError,
+  normalizeHexColor,
+  saveAnuncioButtonColorFallback,
+} from '@/lib/adButtonColors';
 import { invalidateCacheByPrefix } from '@/lib/cacheService';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -30,6 +37,7 @@ export default function AnuncioEditar() {
     imagem_url: '',
     link_url: '',
     texto_botao: 'Saiba Mais',
+    cor_botao: '',
     tipo: 'banner_principal',
     posicao: 'topo',
     ativo: true,
@@ -60,6 +68,11 @@ export default function AnuncioEditar() {
       if (error) throw error;
 
       if (data) {
+        const directColor = normalizeHexColor((data as any).cor_botao);
+        const fallbackColor = !directColor && id
+          ? await fetchAnuncioButtonColorFallback(id)
+          : null;
+
         setFormData({
           titulo: data.titulo,
           subtitulo: data.subtitulo || '',
@@ -67,6 +80,7 @@ export default function AnuncioEditar() {
           imagem_url: data.imagem_url,
           link_url: data.link_url || '',
           texto_botao: data.texto_botao || 'Saiba Mais',
+          cor_botao: directColor || fallbackColor || '',
           tipo: data.tipo,
           posicao: data.posicao,
           ativo: data.ativo,
@@ -101,35 +115,61 @@ export default function AnuncioEditar() {
       return;
     }
 
+    const normalizedCorBotao = formData.cor_botao.trim()
+      ? normalizeHexColor(formData.cor_botao)
+      : null;
+
+    if (formData.cor_botao.trim() && !normalizedCorBotao) {
+      toast.error('Cor do botão inválida. Use o formato HEX, ex: #16A34A');
+      return;
+    }
+
     setSaving(true);
 
     try {
+      const basePayload = {
+        titulo: formData.titulo,
+        subtitulo: formData.subtitulo || null,
+        descricao: formData.descricao || null,
+        imagem_url: formData.imagem_url,
+        link_url: formData.link_url || null,
+        texto_botao: formData.texto_botao,
+        tipo: formData.tipo,
+        posicao: formData.posicao,
+        ativo: formData.ativo,
+        destaque: formData.destaque,
+        ordem: formData.ordem,
+        duracao_exibicao: formData.duracao_exibicao,
+        data_inicio: formData.data_inicio || null,
+        data_fim: formData.data_fim || null,
+        // Campos de imóveis (nullable)
+        imovel_area: formData.imovel_area ? parseFloat(formData.imovel_area) : null,
+        imovel_unidade_area: formData.imovel_area ? formData.imovel_unidade_area : null,
+        imovel_preco: formData.imovel_preco ? parseFloat(formData.imovel_preco) : null,
+        imovel_localizacao: formData.imovel_localizacao || null,
+      };
+
       const { error } = await supabase
         .from('anuncios')
-        .update({
-          titulo: formData.titulo,
-          subtitulo: formData.subtitulo || null,
-          descricao: formData.descricao || null,
-          imagem_url: formData.imagem_url,
-          link_url: formData.link_url || null,
-          texto_botao: formData.texto_botao,
-          tipo: formData.tipo,
-          posicao: formData.posicao,
-          ativo: formData.ativo,
-          destaque: formData.destaque,
-          ordem: formData.ordem,
-          duracao_exibicao: formData.duracao_exibicao,
-          data_inicio: formData.data_inicio || null,
-          data_fim: formData.data_fim || null,
-          // Campos de imóveis (nullable)
-          imovel_area: formData.imovel_area ? parseFloat(formData.imovel_area) : null,
-          imovel_unidade_area: formData.imovel_area ? formData.imovel_unidade_area : null,
-          imovel_preco: formData.imovel_preco ? parseFloat(formData.imovel_preco) : null,
-          imovel_localizacao: formData.imovel_localizacao || null,
-        })
+        .update({ ...basePayload, cor_botao: normalizedCorBotao })
         .eq('id', id);
 
-      if (error) throw error;
+      if (error) {
+        if (isMissingCorBotaoColumnError(error)) {
+          const { error: fallbackError } = await supabase
+            .from('anuncios')
+            .update(basePayload)
+            .eq('id', id);
+          if (fallbackError) throw fallbackError;
+          if (id) {
+            await saveAnuncioButtonColorFallback(id, normalizedCorBotao);
+          }
+        } else {
+          throw error;
+        }
+      } else if (id) {
+        await saveAnuncioButtonColorFallback(id, normalizedCorBotao).catch(() => {});
+      }
 
       invalidateCacheByPrefix('anuncios');
       queryClient.invalidateQueries(['anuncios']);
@@ -309,6 +349,12 @@ export default function AnuncioEditar() {
                 />
               </div>
             </div>
+
+            <ButtonColorPicker
+              value={formData.cor_botao}
+              onChange={(hex) => setFormData({ ...formData, cor_botao: hex })}
+              buttonText={formData.texto_botao}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div className="space-y-2">

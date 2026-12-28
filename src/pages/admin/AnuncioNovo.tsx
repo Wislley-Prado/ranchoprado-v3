@@ -13,7 +13,13 @@ import { toast } from 'sonner';
 import { ArrowLeft, Save, Sparkles } from 'lucide-react';
 import { ImageUploader } from '@/components/admin/anuncio/ImageUploader';
 import { AnuncioTemplates } from '@/components/admin/anuncio/AnuncioTemplates';
+import { ButtonColorPicker } from '@/components/admin/anuncio/ButtonColorPicker';
 import { AD_POSITIONS } from '@/lib/adPositions';
+import {
+  isMissingCorBotaoColumnError,
+  normalizeHexColor,
+  saveAnuncioButtonColorFallback,
+} from '@/lib/adButtonColors';
 import { invalidateCacheByPrefix } from '@/lib/cacheService';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -31,6 +37,7 @@ export default function AnuncioNovo() {
     imagem_url: '',
     link_url: '',
     texto_botao: 'Saiba Mais',
+    cor_botao: '#16A34A',
     tipo: 'banner_principal',
     posicao: 'topo',
     ativo: true,
@@ -54,6 +61,7 @@ export default function AnuncioNovo() {
       duracao_exibicao: config.duracao_exibicao,
       ordem: config.ordem,
       texto_botao: config.texto_botao,
+      cor_botao: config.cor_botao ?? formData.cor_botao,
     });
     setSelectedTemplate(config.tipo + '_' + config.posicao);
     toast.success('Template aplicado! Agora adicione título e imagem.');
@@ -67,10 +75,19 @@ export default function AnuncioNovo() {
       return;
     }
 
+    const normalizedCorBotao = formData.cor_botao.trim()
+      ? normalizeHexColor(formData.cor_botao)
+      : null;
+
+    if (formData.cor_botao.trim() && !normalizedCorBotao) {
+      toast.error('Cor do botão inválida. Use o formato HEX, ex: #16A34A');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const { error } = await supabase.from('anuncios').insert({
+      const basePayload = {
         titulo: formData.titulo,
         subtitulo: formData.subtitulo || null,
         descricao: formData.descricao || null,
@@ -90,9 +107,32 @@ export default function AnuncioNovo() {
         imovel_unidade_area: formData.imovel_area ? formData.imovel_unidade_area : null,
         imovel_preco: formData.imovel_preco ? parseFloat(formData.imovel_preco) : null,
         imovel_localizacao: formData.imovel_localizacao || null,
-      });
+      };
 
-      if (error) throw error;
+      const { data: inserted, error } = await supabase
+        .from('anuncios')
+        .insert({ ...basePayload, cor_botao: normalizedCorBotao })
+        .select('id')
+        .single();
+
+      if (error) {
+        if (isMissingCorBotaoColumnError(error)) {
+          const { data: fallbackInserted, error: fallbackError } = await supabase
+            .from('anuncios')
+            .insert(basePayload)
+            .select('id')
+            .single();
+
+          if (fallbackError) throw fallbackError;
+          if (fallbackInserted?.id && normalizedCorBotao) {
+            await saveAnuncioButtonColorFallback(fallbackInserted.id, normalizedCorBotao);
+          }
+        } else {
+          throw error;
+        }
+      } else if (inserted?.id) {
+        await saveAnuncioButtonColorFallback(inserted.id, normalizedCorBotao).catch(() => {});
+      }
 
       invalidateCacheByPrefix('anuncios');
       queryClient.invalidateQueries(['anuncios']);
@@ -385,6 +425,12 @@ export default function AnuncioNovo() {
                 />
               </div>
             </div>
+
+            <ButtonColorPicker
+              value={formData.cor_botao}
+              onChange={(hex) => setFormData({ ...formData, cor_botao: hex })}
+              buttonText={formData.texto_botao}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">

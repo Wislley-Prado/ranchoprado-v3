@@ -200,3 +200,27 @@
   border-radius: 0.5rem;
   margin: 1em 0;
 }
+
+/* Botão CTA customizável de anúncios patrocinados com contraste acessível automático */
+.ad-cta-custom {
+  background-color: var(--ad-cta-bg);
+  color: var(--ad-cta-fg, #ffffff);
+}
+
+.ad-cta-custom:hover {
+  filter: brightness(0.92);
+}
+
+@supports (color: color(from red xyz x y z)) and (opacity: sign(1)) {
+  .ad-cta-custom {
+    --wcag-y-threshold: 0.17913;
+    --y: max(0, sign(var(--wcag-y-threshold) - y));
+    color: color(from var(--ad-cta-bg) xyz calc(var(--y) * 0.9505) var(--y) calc(var(--y) * 1.089));
+  }
+}
+
+@supports (color: contrast-color(red)) {
+  .ad-cta-custom {
+    color: contrast-color(var(--ad-cta-bg));
+  }
+}
